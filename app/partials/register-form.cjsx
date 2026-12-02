@@ -28,7 +28,7 @@ counterpart.registerTranslations 'en',
     email: 'Email address'
     emailConflict: 'An account with this address already exists'
     realName: 'Real name'
-    realNamePatternHelp: "Enter a name, not an email address", 
+    realNamePatternHelp: "Enter a name, not an email address",
     whyRealName: 'We’ll use this to give you credit in scientific papers, posters, etc'
     agreeToPrivacyPolicy: 'You agree to our %(link)s (required)'
     privacyPolicy: 'privacy policy'
@@ -89,7 +89,7 @@ module.exports = createReactClass
             if nameConflict
               <span className="form-help error">
                 <Translate content="registerForm.nameConflict" />{' '}
-                <a href="#{window.location.origin}/reset-password" onClick={@props.onSuccess}>
+                <a href="https://www.zooniverse.org/reset-password" onClick={@props.onSuccess}>
                   <Translate content="registerForm.forgotPassword" />
                 </a>
               </span>
@@ -146,7 +146,7 @@ module.exports = createReactClass
             if emailConflict
               <span className="form-help error">
                 <Translate content="registerForm.emailConflict" />{' '}
-                <a href="#{window.location.origin}/reset-password" onClick={@props.onSuccess}>
+                <a href="https://www.zooniverse.org/reset-password" onClick={@props.onSuccess}>
                   <Translate content="registerForm.forgotPassword" />
                 </a>
               </span>

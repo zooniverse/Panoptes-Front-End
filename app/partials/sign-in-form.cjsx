@@ -58,7 +58,7 @@ module.exports = createReactClass
             else
               <span>{@state.error.toString()}</span>}{' '}
 
-            <a href="#{window.location.origin}/reset-password" onClick={@props.onSuccess}>
+            <a href="https://www.zooniverse.org/reset-password" onClick={@props.onSuccess}>
               <Translate content="signInForm.forgotPassword" />
             </a>
           </div>
@@ -67,7 +67,7 @@ module.exports = createReactClass
           <LoadingIndicator />
 
         else
-          <a href="#{window.location.origin}/reset-password" onClick={@props.onSuccess}>
+          <a href="https://www.zooniverse.org/reset-password" onClick={@props.onSuccess}>
             <Translate content="signInForm.forgotPassword" />
           </a>}
       </p>

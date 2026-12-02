@@ -78,8 +78,8 @@ class SignInForm extends React.Component {
         </div>
 
         <div className="form-row center-align">
-          
-          {this.props.user && ( 
+
+          {this.props.user && (
             <div className="form-help">
               <Translate content="signInForm.alreadySignedIn" name={this.props.user.login} />{' '}
               <button type="button" className="minor-button" onClick={this.handleSignOut}>
@@ -103,7 +103,7 @@ class SignInForm extends React.Component {
           {this.state.busy ? (
             <LoadingIndicator />
           ) : (
-            <a href={`${window.location.origin}/reset-password`}>
+            <a href='https://www.zooniverse.org/reset-password'>
               <Translate content="signInForm.forgotPassword" />
             </a>
           )}
@@ -118,7 +118,7 @@ class SignInForm extends React.Component {
             <Translate content="signInForm.signIn" />
           </button>
         </div>
-        
+
       </form>
     );
   }
