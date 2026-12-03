@@ -147,9 +147,9 @@ export const routes = (
     <IndexRoute component={() => <ExternalRedirect newUrl='https://www.zooniverse.org' />} />
     <Route path="home" component={ONE_UP_REDIRECT} />
 
-    <Route path="reset-password" component={ResetPasswordPage} />
+    <Route path="reset-password" onEnter={redirectPfeToFem} component={ResetPasswordPage} />
 
-    <Route path="unsubscribe" component={UnsubscribeFromEmails} />
+    <Route path="unsubscribe" onEnter={redirectPfeToFem} component={UnsubscribeFromEmails} />
 
     <Route path="accounts-old" component={SignInPage}>
       <IndexRoute component={require('./partials/sign-in-form')} />

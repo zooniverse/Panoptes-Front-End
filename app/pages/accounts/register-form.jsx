@@ -35,7 +35,7 @@ class RegisterForm extends React.Component {
       pending: {},
       rejected: {}
     };
-    
+
     this.updateAge = this.updateAge.bind(this);
     this.handleLoginChange = this.handleLoginChange.bind(this);
     this.checkForLoginConflict = this.checkForLoginConflict.bind(this);
@@ -47,7 +47,7 @@ class RegisterForm extends React.Component {
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleSignOut = this.handleSignOut.bind(this);
     this.handleUserInput = this.handleUserInput.bind(this);
-    
+
     this.debouncedCheckForLoginConflict = null;
     this.debouncedCheckForEmailConflict = null;
 
@@ -71,13 +71,13 @@ class RegisterForm extends React.Component {
         <Translate content="registerForm.privacyPolicy" />
       </a>
     );
-    
+
     const inputDisabled = !!this.props.user;
     const submitDisabled = !this.isFormValid() || Object.keys(this.state.pending).length !== 0 || (this.props.user != null)
 
     return (
       <form className="register-form" method="POST" onSubmit={this.handleSubmit}>
-        
+
         <div className="form-row">
           <span className="checkbox-block">
             <input
@@ -114,7 +114,7 @@ class RegisterForm extends React.Component {
               {nameConflict && (
                 <span className="form-help error">
                   <Translate content="registerForm.nameConflict" />{' '}
-                  <a href={`${window.location.origin}/reset-password`}>
+                  <a href='https://www.zooniverse.org/reset-password'>
                     <Translate content="registerForm.forgotPassword" />
                   </a>
                 </span>
@@ -167,7 +167,7 @@ class RegisterForm extends React.Component {
             <label htmlFor="register-form-password">
               <Translate content="registerForm.password" />
             </label>
-            
+
             <div id="register-form-password-help-message">
               {passwordTooShort && (
                 <Translate className="form-help error" content="registerForm.passwordTooShort" />
@@ -198,7 +198,7 @@ class RegisterForm extends React.Component {
             <label htmlFor="register-form-confirmedPassword">
               <Translate content="registerForm.confirmPassword" />
             </label>
-            
+
             <div id="register-form-confirmedPassword-help-message">
               {passwordsDontMatch && (
                 <Translate className="form-help error" content="registerForm.passwordsDontMatch" />
@@ -262,7 +262,7 @@ class RegisterForm extends React.Component {
               {emailConflict && (
                 <span className="form-help error">
                   <Translate content="registerForm.emailConflict" />{' '}
-                  <a href={`${window.location.origin}/reset-password`}>
+                  <a href='https://www.zooniverse.org/reset-password'>
                     <Translate content="registerForm.forgotPassword" />
                   </a>
                 </span>
@@ -566,7 +566,7 @@ class RegisterForm extends React.Component {
     const global_email_communication = this.state.input_okayToEmail;
     const project_email_communication = global_email_communication;
     const beta_email_communication = this.state.input_betaTester;
-    
+
     const project_id = this.props.project?.id || undefined;
 
     this.setState({
