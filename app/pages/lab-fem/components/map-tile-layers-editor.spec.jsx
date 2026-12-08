@@ -287,3 +287,36 @@ describe('MapTileLayersEditor: Configurable Params', function () {
     assert.deepEqual(lastTileLayers()[0].params, { LAYERS: 'lc', FORMAT: 'image/png' });
   });
 });
+
+describe('MapTileLayersEditor: hillshade', function () {
+  const HILLSHADE = 'configuration.subject_viewer_config.tile_layers.0.hillshade';
+
+  it('offers a hillshade checkbox on a COG row, unticked when the layer has none', function () {
+    const { wrapper } = mountWithLayers([{ label: 'REMA', type: 'cog', url: 'https://example.org/dem.tif' }]);
+    const checkbox = wrapper.find(`input[name="${HILLSHADE}"]`);
+    assert.equal(checkbox.prop('type'), 'checkbox');
+    assert.equal(checkbox.prop('checked'), false);
+  });
+
+  it('shows a hillshade layer as ticked', function () {
+    const { wrapper } = mountWithLayers([{ label: 'REMA', type: 'cog', url: 'https://example.org/dem.tif', hillshade: true }]);
+    assert.equal(wrapper.find(`input[name="${HILLSHADE}"]`).prop('checked'), true);
+  });
+
+  it('offers no hillshade checkbox on OSM, XYZ or WMS rows', function () {
+    const { wrapper } = mountWithLayers([
+      { label: 'OSM', type: 'osm' },
+      { label: 'Topo', type: 'xyz', url: 'https://example.org/{z}/{x}/{y}.png' },
+      { label: 'Imagery', type: 'wms', url: 'https://example.org/wms', params: { LAYERS: 'a' } }
+    ]);
+    assert.equal(wrapper.find('input[name$=".hillshade"]').length, 0);
+  });
+
+  it('saves the ticked box on the layer', function () {
+    const { workflow, wrapper } = mountWithLayers([{ label: 'REMA', type: 'cog', url: 'https://example.org/dem.tif' }]);
+    wrapper.find(`input[name="${HILLSHADE}"]`).simulate('change', {
+      target: { name: HILLSHADE, type: 'checkbox', checked: true, dataset: {} }
+    });
+    sinon.assert.calledWith(workflow.update, { [HILLSHADE]: true });
+  });
+});

@@ -172,6 +172,21 @@ export default function MapTileLayersEditor({ workflow = null }) {
                   )}
                 </div>
               )}
+              {layer.type === 'cog' && (
+                <div className="workflow-tile-layer-field" data-field="hillshade">
+                  <label>
+                    <input
+                      type="checkbox"
+                      name={`${TILE_LAYERS_PATH}.${index}.hillshade`}
+                      checked={!!layer.hillshade}
+                      onChange={handleChange}
+                    />
+                    {' '}Draw as hillshade
+                    <br />
+                    <small className="form-help">For an elevation file: shows the ground lit by a sun instead of raw heights.</small>
+                  </label>
+                </div>
+              )}
               {layer.type === 'wms' && (
                 <div className="workflow-tile-layer-field" data-field="layers">
                   <label>
