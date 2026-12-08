@@ -96,6 +96,8 @@ describe('TextTask', function () {
 
     it('should not call handleResize if state doesn\'t change', function () {
       wrapper.instance().textInput.current.value = 'testing the [deletion]text task[/deletion] tag selection';
+      // componentDidMount resizes on a timer, which can fire before the test body runs.
+      handleResizeSpy.resetHistory();
       wrapper.find('textarea').first().simulate('change', { target: { value: 'testing the [deletion]text task[/deletion] tag selection' }});
       expect(handleResizeSpy.called).to.be.false;
     });

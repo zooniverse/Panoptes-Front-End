@@ -13,6 +13,7 @@ export default function TaskIcon({ type }) {
     case 'highlighter': return <i className="fa fa-i-cursor"></i>;
     case 'transcription': return <i className="fa fa-font fa-fw"></i>;
     case 'geoDrawing': return <i className="fa fa-map-marker fa-fw"></i>;
+    case 'sunTime': return <i className="fa fa-sun-o fa-fw"></i>;
   }
   return null
 }
