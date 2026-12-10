@@ -7,6 +7,7 @@ import RetirementRulesEditor from '../../components/retirement-rules-editor.cjsx
 import { Link } from 'react-router';
 import LayoutOptions from './components/layout-options.jsx';
 import FemMultiImageSubjectOptionsEditor from './components/fem-multi-image-subject-options-editor.jsx';
+import MapViewSettingsEditor from './components/map-view-settings-editor.jsx';
 import MapTileLayersEditor from './components/map-tile-layers-editor.jsx';
 import MapOverlayLayersEditor from './components/map-overlay-layers-editor.jsx';
 import ExternalWorkflowEditor from './components/external-workflow-editor.jsx';
@@ -424,6 +425,8 @@ export class EditWorkflowPage extends Component {
 
             {Array.from(this.props.project.experimental_tools).includes('mapping') ?
               <div>
+                <MapViewSettingsEditor workflow={this.props.workflow} />
+                <hr />
                 <MapTileLayersEditor workflow={this.props.workflow} />
                 <hr />
                 <MapOverlayLayersEditor workflow={this.props.workflow} />
