@@ -108,7 +108,6 @@ const validatorFns = {
   single: {
     taskQuestionNotTooLong,
     workflowHasSingleTask,
-    workflowNotTooManyShortcuts: workflowHasNoMoreThanXShortcuts(2),
     workflowDoesNotUseGroupedSubjectSelection,
     workflowQuestionHasOneOrLessImages,
     questionTaskHasYesAnswerAsFirstAnswer
@@ -116,7 +115,6 @@ const validatorFns = {
   multiple: {
     taskQuestionNotTooLong,
     workflowHasSingleTask,
-    workflowNotTooManyShortcuts: workflowHasNoMoreThanXShortcuts(2),
     workflowDoesNotUseGroupedSubjectSelection,
     workflowQuestionHasOneOrLessImages
   },
@@ -127,7 +125,6 @@ const validatorFns = {
     drawingToolTypeIsValid,
     drawingTaskHasOneTool,
     drawingTaskHasNoSubtasks,
-    workflowDoesNotContainShortcuts: workflowHasNoMoreThanXShortcuts(0),
     workflowDoesNotUseGroupedSubjectSelection,
     workflowInstructionHasOneOrLessImages
   },
