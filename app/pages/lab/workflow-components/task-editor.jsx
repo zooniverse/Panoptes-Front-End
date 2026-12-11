@@ -32,6 +32,16 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
     };
 
     return <div>
+      {/* TMP */}
+      <div style={{ padding: '4px', border: '1px solid orange' }}>
+        <h6>DEBUG</h6>
+        <MobileSection
+          project={project}
+          workflow={workflow}
+          task={task}
+        />
+      </div>
+
       {(project.experimental_tools?.includes('shortcut') && pfeLab) ?
         <ShortcutEditor workflow={workflow} task={taskWithDefaults}>
           <TaskEditorComponent
