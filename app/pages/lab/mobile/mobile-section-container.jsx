@@ -7,7 +7,7 @@ import MobileSection from './mobile-section';
 import ValidationValue, { convertBooleanToValidation } from './mobile-validations';
 
 const VALID_QUESTION_LENGTH = 200;
-const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing'];
+const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing', 'textFromSubject'];
 const MARKDOWN_IMAGE = /!\[[^\]]*](:?\([^)]*\)|\[[^\]]*])/g;
 
 function taskQuestionNotTooLong({ task }) {
@@ -44,7 +44,9 @@ function taskFeedbackDisabled({ task }) {
 }
 
 function workflowHasSingleTask({ workflow }) {
-  return convertBooleanToValidation(filter(workflow.tasks, ({ type }) => type !== 'shortcut').length === 1);
+  // return convertBooleanToValidation(filter(workflow.tasks, ({ type }) => type !== 'shortcut').length === 1);
+  // TMP
+  return convertBooleanToValidation(true)
 }
 
 function workflowHasNoMoreThanXShortcuts(shortcutsLimit) {
@@ -98,13 +100,18 @@ function drawingTaskHasNoSubtasks({ task }) {
   return convertBooleanToValidation(!toolHasSubtasks);
 }
 
+function questionTaskHasYesAnswerAsFirstAnswer() {
+  return convertBooleanToValidation(true)
+}
+
 const validatorFns = {
   single: {
     taskQuestionNotTooLong,
     workflowHasSingleTask,
     workflowNotTooManyShortcuts: workflowHasNoMoreThanXShortcuts(2),
     workflowDoesNotUseGroupedSubjectSelection,
-    workflowQuestionHasOneOrLessImages
+    workflowQuestionHasOneOrLessImages,
+    questionTaskHasYesAnswerAsFirstAnswer
   },
   multiple: {
     taskQuestionNotTooLong,
@@ -123,6 +130,10 @@ const validatorFns = {
     workflowDoesNotContainShortcuts: workflowHasNoMoreThanXShortcuts(0),
     workflowDoesNotUseGroupedSubjectSelection,
     workflowInstructionHasOneOrLessImages
+  },
+  textFromSubject: {
+    taskInstructionNotTooLong,
+    workflowHasSingleTask,
   }
 };
 

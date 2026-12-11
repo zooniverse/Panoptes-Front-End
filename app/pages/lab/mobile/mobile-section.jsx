@@ -4,18 +4,19 @@ import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
 import ValidationValue from './mobile-validations';
+import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
   mobileSection: {
     title: 'Mobile App',
     download: {
-      disclaimer: 'Please note that projects that are not launch approved will only show in the preview section of the app.',
-      help: 'If you haven\'t yet, be sure to download the Zooniverse Mobile App on Android or iPhone!',
-      iphone: 'Zooniverse for iPhone',
+      disclaimer: 'The mobile app primarily supports launch approved projects. Non-launch approved projects that are marked as mobile friendly and are in development mode (not live) will appear in the Preview section of the app for logged-in project owners and collaborators.',
+      help: 'For more information about the mobile app, please see [this Help page](https://help.zooniverse.org/next-steps/mobile). The Zooniverse mobile app is available for iOS and Android.',
+      iphone: 'Zooniverse for iOS',
       android: 'Zooniverse for Android'
     },
     validations: {
-      workflowHasSingleTask: 'Has one Task',
+      workflowHasSingleTask: '⁉️ "WORKFLOW HAS SINGLE TASK" CHECK DISABLED ⁉️',
       taskQuestionNotTooLong: 'Question has less than 200 characters',
       taskInstructionNotTooLong: 'Instruction has less than 200 characters',
       workflowNotTooManyShortcuts: 'Has less than three shortcuts',
@@ -26,10 +27,11 @@ counterpart.registerTranslations('en', {
       workflowInstructionHasOneOrLessImages: 'Task instruction has no more than one image',
       drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
       drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
-      drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks'
+      drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks',
+      questionTaskHasYesAnswerAsFirstAnswer: 'If you have a Yes/No Question Task, we recommend listing Yes as the first option so that it appears on the right (based on expectation around swipe design across mobile apps).'
     },
-    projectEligible: 'Check this box if you think your question fits in this way.  If you have a Yes/No two choice question, we recommend Yes as the first option listed so that it appears on the right.',
-    projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. The following are the requirements for the swipe workflow.',
+    projectEligible: 'Check this box to enable your workflow on mobile.',
+    projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
   }
@@ -148,8 +150,10 @@ class MobileSection extends Component {
               <Translate content="mobileSection.download.disclaimer" component="small" />
             </p>
 
-            <p className="form-help">
-              <Translate content="mobileSection.download.help" component="small" />
+            <p className="form-help" style={{ fontSize: 'smaller' }}>
+              <Markdown>
+                {counterpart('mobileSection.download.help')}
+              </Markdown>
             </p>
 
             <ul>
