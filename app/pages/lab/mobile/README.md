@@ -1,0 +1,16 @@
+# Mobile Section
+
+This section manages whether a Task (and therefore its parent Worklow) is compatible with the Zooniverse Mobile App.
+
+It has two functions:
+
+1. it checks whether the currently selected Task passes all the mobile-friendliness checks. (Note: this component only renders if the selected Task is in a whitelist of mobile-friendly Task types.)
+2. if all checks pass for the Task pass, it allows the Workflow to be set as mobile-friendly. (i.e. `workflow.mobile_friendly = true`)
+
+See Dev Notes for a major problem with this.
+
+## Dev Notes
+
+Prior to Dec 2026, the `<MobileSection>` was a component that sat exclusively in the `<TaskEditor>`. This was actually a bit of a conundrum, because the _toggle_ for setting whether a workflow is mobile friendly is (obviously) done at the Workflow level, but the _checks_ are done at the Task level. Nonetheless, this conundrum can be fully ignored if, and only if, the Workflow has _only_ one Task.
+
+In Dec 2026, (PFE [PR 7533](https://github.com/zooniverse/Panoptes-Front-End/pull/7533), [issue 7499](https://github.com/zooniverse/Panoptes-Front-End/issues/7499)) we're removing the "Workflow can only have one Task" validation check, which means this component now needs a major rework.
