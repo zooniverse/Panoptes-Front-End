@@ -3,7 +3,7 @@ import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
-import ValidationValue from './mobile-validations';
+import { ValidationValue } from './mobile-validations';
 import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
@@ -15,7 +15,7 @@ counterpart.registerTranslations('en', {
       iphone: 'Zooniverse for iOS',
       android: 'Zooniverse for Android'
     },
-    validations: {
+    taskValidations: {
       taskQuestionNotTooLong: 'Question has less than 200 characters',
       taskInstructionNotTooLong: 'Instruction has less than 200 characters',
       workflowNotTooManyShortcuts: 'Has less than three shortcuts',
@@ -89,7 +89,7 @@ const renderValidation = (validationValue, validationCheckName) => {
   const color = iconColorFromValidation(validationValue);
   return (
     <li key={validationCheckName}>
-      <Translate content={`mobileSection.validations.${validationCheckName}`} component="small" />
+      <Translate content={`mobileSection.taskValidations.${validationCheckName}`} component="small" />
       <i className={`fa ${icon}`} style={{ color }} aria-hidden="true" />
     </li>
   );
@@ -135,15 +135,15 @@ class MobileSection extends Component {
             </p>
 
             {
-              this.props.validations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+              this.props.taskValidations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
             }
 
             {
-              this.props.validations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+              this.props.taskValidations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
             }
 
             <ul>
-              {map(this.props.validations, renderValidation)}
+              {map(this.props.taskValidations, renderValidation)}
             </ul>
 
             <p className="form-help">
@@ -173,7 +173,7 @@ class MobileSection extends Component {
 }
 
 MobileSection.propTypes = {
-  validations: PropTypes.shape({
+  taskValidations: PropTypes.shape({
     workflowQuestionHasOneOrLessImages: PropTypes.string
   }),
   enabled: PropTypes.bool,
