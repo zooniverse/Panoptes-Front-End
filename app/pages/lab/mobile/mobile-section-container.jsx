@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import every from 'lodash/every';
 import reduce from 'lodash/reduce';
 import MobileSection from './mobile-section';
-import { taskValidatorFunctions, ValidationValue, VALID_TASK_TYPES_FOR_MOBILE } from './mobile-validations';
+import { checkWorkflowOverview, taskValidatorFunctions, ValidationValue, VALID_TASK_TYPES_FOR_MOBILE } from './mobile-validations';
 
 class MobileSectionContainer extends Component {
   constructor(props) {
@@ -17,7 +17,11 @@ class MobileSectionContainer extends Component {
       taskValidations: reduce(taskValidatorFunctions[props.task.type], (valObj, fn, key) => {
         valObj[key] = false;
         return valObj;
-      }, {})
+      }, {}),
+      workflowOverview: checkWorkflowOverview({
+        workflow: props.workflow,
+        project: props.project
+      }),
     };
   }
 
@@ -88,11 +92,19 @@ class MobileSectionContainer extends Component {
       return validationObj;
     }, {});
 
+    const workflowOverview = checkWorkflowOverview({
+      workflow: props.workflow,
+      project: props.project
+    })
+
+    console.log('+++ workflowOverview', workflowOverview)
+
     const enabled = every(taskValidations, validation => validation !== ValidationValue.fail);
 
     this.setState({
       enabled,
-      taskValidations
+      taskValidations,
+      workflowOverview,
     });
 
     if (!enabled && this.props.workflow.mobile_friendly) {
