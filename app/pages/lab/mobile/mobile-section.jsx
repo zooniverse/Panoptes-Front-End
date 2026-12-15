@@ -16,7 +16,6 @@ counterpart.registerTranslations('en', {
       android: 'Zooniverse for Android'
     },
     validations: {
-      workflowHasSingleTask: '⁉️ "WORKFLOW HAS SINGLE TASK" CHECK DISABLED ⁉️',
       taskQuestionNotTooLong: 'Question has less than 200 characters',
       taskInstructionNotTooLong: 'Instruction has less than 200 characters',
       workflowNotTooManyShortcuts: 'Has less than three shortcuts',
@@ -25,6 +24,7 @@ counterpart.registerTranslations('en', {
       taskFeedbackDisabled: 'Cannot provide feedback',
       workflowQuestionHasOneOrLessImages: 'Task question has no more than one image',
       workflowInstructionHasOneOrLessImages: 'Task instruction has no more than one image',
+      workflowOnlyHasCompatibleTasks: '⁉️ DEBUG: Every other Task in this Workflow must be OK',
       drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
       drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
       drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks',

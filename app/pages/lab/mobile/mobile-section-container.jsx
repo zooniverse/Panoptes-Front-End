@@ -5,6 +5,7 @@ import every from 'lodash/every';
 import reduce from 'lodash/reduce';
 import MobileSection from './mobile-section';
 import ValidationValue, { convertBooleanToValidation } from './mobile-validations';
+import { values } from 'lodash';
 
 const VALID_QUESTION_LENGTH = 200;
 const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing', 'textFromSubject'];
@@ -43,17 +44,55 @@ function taskFeedbackDisabled({ task }) {
   return convertBooleanToValidation(!task.feedback || !task.feedback.enabled);
 }
 
-function workflowHasSingleTask({ workflow }) {
-  // return convertBooleanToValidation(filter(workflow.tasks, ({ type }) => type !== 'shortcut').length === 1);
-  // TMP
-  return convertBooleanToValidation(true)
-}
+function workflowOnlyHasCompatibleTasks({ workflow, project }) {
+  const tasks = workflow.tasks;
 
-function workflowHasNoMoreThanXShortcuts(shortcutsLimit) {
-  return ({ task, workflow }) => {
-    const shortcut = workflow.tasks[task.unlinkedTask];
-    return convertBooleanToValidation((shortcut) ? shortcut.answers.length <= shortcutsLimit : true);
-  };
+  // Let's create an overview for every task in this Workflow.
+  // This returns an array with entries like...
+  // [ { taskKey: 'T1', status: 'pass', message: '' },
+  //   { taskKey: 'T2', status: 'fail', message: 'invalidType' } ]
+  const tasksOverview = Object.entries(tasks).map(([taskKey, taskBody]) => {
+
+    // First check: is this Task type even supported?
+    if (!VALID_TASK_TYPES_FOR_MOBILE.includes(taskBody?.type)) {
+      return {
+        taskKey,
+        status: convertBooleanToValidation(false),
+        message: 'invalidType'
+      }
+
+    // Second check: run a comprehensive mobile-friendly check for every supported Task. 
+    } else {
+      const validations = reduce(validatorFns[taskBody.type], (validationObj, fn, key) => {
+        // DO NOT RUN workflowOnlyHasCompatibleTasks() obviously!
+        // You'll have a recursive loop otherwise!
+        if (key === 'workflowOnlyHasCompatibleTasks') { return validationObj }
+        validationObj[key] = fn.call(this, { workflow, project, task: taskBody });
+        return validationObj;
+      }, {});
+
+      const status =  
+        Object.values(validations).some(v => v === ValidationValue.fail) ? ValidationValue.fail
+        : Object.values(validations).some(v => v === ValidationValue.warning) ? ValidationValue.warning
+        : ValidationValue.pass
+      const message =  ''
+
+      return {
+        taskKey,
+        status,
+        message
+      }
+    }
+  })
+
+  console.log('+++ tasksOverview: ', tasksOverview);
+
+  const overallStatus =  
+        Object.values(tasksOverview).some(t => t.status === ValidationValue.fail) ? ValidationValue.fail
+        : Object.values(tasksOverview).some(t => t.status === ValidationValue.warning) ? ValidationValue.warning
+        : ValidationValue.pass
+
+  return overallStatus;
 }
 
 function workflowDoesNotUseGroupedSubjectSelection({ workflow }) {
@@ -107,30 +146,30 @@ function questionTaskHasYesAnswerAsFirstAnswer() {
 const validatorFns = {
   single: {
     taskQuestionNotTooLong,
-    workflowHasSingleTask,
     workflowDoesNotUseGroupedSubjectSelection,
     workflowQuestionHasOneOrLessImages,
-    questionTaskHasYesAnswerAsFirstAnswer
+    questionTaskHasYesAnswerAsFirstAnswer,
+    workflowOnlyHasCompatibleTasks,
   },
   multiple: {
     taskQuestionNotTooLong,
-    workflowHasSingleTask,
     workflowDoesNotUseGroupedSubjectSelection,
-    workflowQuestionHasOneOrLessImages
+    workflowQuestionHasOneOrLessImages,
+    workflowOnlyHasCompatibleTasks,
   },
   drawing: {
     taskInstructionNotTooLong,
     taskFeedbackDisabled,
-    workflowHasSingleTask,
     drawingToolTypeIsValid,
     drawingTaskHasOneTool,
     drawingTaskHasNoSubtasks,
     workflowDoesNotUseGroupedSubjectSelection,
-    workflowInstructionHasOneOrLessImages
+    workflowInstructionHasOneOrLessImages,
+    workflowOnlyHasCompatibleTasks,
   },
   textFromSubject: {
     taskInstructionNotTooLong,
-    workflowHasSingleTask,
+    workflowOnlyHasCompatibleTasks,
   }
 };
 
