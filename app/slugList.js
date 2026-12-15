@@ -228,7 +228,6 @@ export const PRIVATE_PROJECT_SLUGS = [
   'restor/tag-trees-deprecated',
   'rns461/deeds-3-13-2025-4-39-35-pm',
   'rswcit/ztf-public-msip-project',
-  'safmcadmin/fishstory-validation-project',
   'sandorkruk/bars-jwst',
   'sassydumbledore/chimp-and-see-miniproject-draconian-kerfuffle',
   'sassydumbledore/chimp-matching-mini-project-ethereal-lotus',
@@ -314,11 +313,9 @@ const OTHER_SLUGS = [
   'bostonpubliclibrary/anti-slavery-manuscripts',
   'judaicadh/scribes-of-the-cairo-geniza',
   // Assorted Special Cases
-  'acre-ar/meteororum-ad-extremum-terrae', // Subject image sizes difficult in FEM's classifier layout
   'alicemead/sudan-road-access-logistics-cluster',
   'aprajita/space-warps-des-vision-transformer', // Subject image sizes difficult in FEM's classifier layout
   'artem-dot-reshetnikov/saint-george-on-a-bike',
-  'astorino/sovraimpressioni', // Issue with its combo task
   'astro-lab-ncmns/spiral-graph', // Freehand segment line and freehand shape deprecated from FEM
   'cmnbotany/notes-from-nature-capture-the-collections',
   'gaia-zooniverse/gaia-vari', // SVG subjects aren't supported in FEM
@@ -350,7 +347,6 @@ const OTHER_SLUGS = [
   'penguintom79/seabirdwatch', // Uses experimental "shortcut"
   'projectenigma/enigmatic-near-earth-visitors', // Video in a flipbook isn't supported in FEM
   'rsengar/einstein-at-home-pulsar-seekers', // Feedback per step isn't supported in FEM
-  'sassydumbledore/chimp-and-see', // Video in a flipbook isn't supported in FEM
   'sandorkruk/istrox', // Uses mini-course
   'tawakitom/penguins-from-above', // Subject image sizes difficult in FEM's classifier layout
   'tingard/galaxy-builder', // custom slider interface on finished project
