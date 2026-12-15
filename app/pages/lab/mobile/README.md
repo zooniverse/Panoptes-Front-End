@@ -14,3 +14,31 @@ See Dev Notes for a major problem with this.
 Prior to Dec 2026, the `<MobileSection>` was a component that sat exclusively in the `<TaskEditor>`. This was actually a bit of a conundrum, because the _toggle_ for setting whether a workflow is mobile friendly is (obviously) done at the Workflow level, but the _checks_ are done at the Task level. Nonetheless, this conundrum can be fully ignored if, and only if, the Workflow has _only_ one Task.
 
 In Dec 2026, (PFE [PR 7533](https://github.com/zooniverse/Panoptes-Front-End/pull/7533), [issue 7499](https://github.com/zooniverse/Panoptes-Front-End/issues/7499)) we're removing the "Workflow can only have one Task" validation check, which means this component now needs a major rework.
+
+**How To: To Add, Edit, or Remove Checks for Mobile-Friendly Task**
+
+Check out `mobile-validations.js` and `VALID_TASK_TYPES_FOR_MOBILE`.
+
+The list of supported Tasks, and the checks that each task must pass, are listed in `taskValidatorFunctions`. For example:
+
+```
+export const VALID_TASK_TYPES_FOR_MOBILE = ['single']
+
+function taskQuestionNotTooLong ({ task }) {
+  return task.question.length < 200 ? ValidationValue.pass : ValidationValue.fail
+} 
+
+export const taskValidatorFunctions = {
+  'single': {
+    taskQuestionNotTooLong,
+  }
+}
+```
+
+In this example...
+1. only Single-Answer Question Task types are supported.
+2. the Single-Answer Question Task type has 1x mobile-friendliness check, and that's a test to see if the question length is shorter than 200 characters.
+
+If you want to add a new Task type, add a new entry to taskValidatorFunctions and VALID_TASK_TYPES_FOR_MOBILE.
+
+If you want to add a new mobile-friendliness check, then add a testing function to taskValidatorFunctions[YOUR_TASK_TYPE_HERE]
