@@ -13,7 +13,7 @@ class MobileSectionContainer extends Component {
     this.toggleMobileFriendlyStatus = this.toggleMobileFriendlyStatus.bind(this);
     this.validate = this.validate.bind(this);
     this.state = {
-      enabled: false,
+      isMobileFriendly: false,
       taskValidations: reduce(taskValidatorFunctions[props.task.type], (valObj, fn, key) => {
         valObj[key] = false;
         return valObj;
@@ -45,7 +45,7 @@ class MobileSectionContainer extends Component {
     return (
       <MobileSection
         checked={checked}
-        enabled={this.state.enabled}
+        isMobileFriendly={this.state.isMobileFriendly}
         toggleChecked={this.toggleChecked}
         taskValidations={this.state.taskValidations}
       />
@@ -99,15 +99,20 @@ class MobileSectionContainer extends Component {
 
     console.log('+++ workflowOverview', workflowOverview)
 
-    const enabled = every(taskValidations, validation => validation !== ValidationValue.fail);
+    // Is this workflow as a whole mobile friendly?
+    // The overallStatus checks if either workflowStatus or taskStatus has failed or has a warning.
+    const isMobileFriendly = workflowOverview.overallStatus !== 'fail'
 
     this.setState({
-      enabled,
+      isMobileFriendly,
       taskValidations,
       workflowOverview,
     });
 
-    if (!enabled && this.props.workflow.mobile_friendly) {
+    // Safety: if workflow has already been marked as mobile-friendly, BUT the
+    // most recent checks say "actually, naaahhh", then revert the
+    // mobile-friendly state of the workflow.
+    if (!isMobileFriendly && this.props.workflow.mobile_friendly) {
       this.toggleChecked();
     }
   }

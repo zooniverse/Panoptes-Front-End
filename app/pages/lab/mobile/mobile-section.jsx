@@ -96,7 +96,7 @@ class MobileSection extends Component {
       </p>
     );
 
-    const helpTextKey = (this.props.enabled) ? 'projectEligible' : 'projectIneligible';
+    const helpTextKey = (this.props.isMobileFriendly) ? 'projectEligible' : 'projectIneligible';
     return (
       <section>
         <Translate content="mobileSection.title" component="span" className="form-label" />
@@ -113,7 +113,7 @@ class MobileSection extends Component {
               <input
                 id="mobile_friendly"
                 type="checkbox"
-                disabled={!this.props.enabled}
+                disabled={!this.props.isMobileFriendly}
                 onChange={this.props.toggleChecked}
                 checked={this.props.checked}
               />
@@ -164,10 +164,13 @@ class MobileSection extends Component {
 }
 
 MobileSection.propTypes = {
+  workflowOverview: {
+
+  },
   taskValidations: PropTypes.shape({
     workflowQuestionHasOneOrLessImages: PropTypes.string
   }),
-  enabled: PropTypes.bool,
+  isMobileFriendly: PropTypes.bool,
   toggleChecked: PropTypes.func,
   checked: PropTypes.bool
 };
