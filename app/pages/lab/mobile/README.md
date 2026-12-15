@@ -19,14 +19,12 @@ In Dec 2026, (PFE [PR 7533](https://github.com/zooniverse/Panoptes-Front-End/pul
 
 Check out `mobile-validations.js`.
 
-The list of supported Tasks, and the checks that each task must pass, are listed in `taskValidatorFunctions` and `VALID_TASK_TYPES_FOR_MOBILE`. Also, the strings are in `MOBILE_VALIDATION_STRINGS`. For example:
+The list of supported Tasks, and the checks that each task must pass, are listed in `taskValidatorFunctions` and `VALID_TASK_TYPES_FOR_MOBILE`. Also, the strings are in `TASK_VALIDATION_STRINGS`. For example:
 
 ```
 export const VALID_TASK_TYPES_FOR_MOBILE = ['single']
-export const MOBILE_VALIDATION_STRINGS = {
-  taskValidations: {
-    taskQuestionNotTooLong: 'Question has less than 200 characters',
-  }
+export const TASK_VALIDATION_STRINGS = {
+  taskQuestionNotTooLong: 'Question has less than 200 characters',
 }
 
 function taskQuestionNotTooLong ({ task }) {
@@ -40,11 +38,11 @@ export const taskValidatorFunctions = {
 }
 ```
 
-In this example...
+In this example code...
 
-1. only Single-Answer Question Task types are supported.
+1. the Single-Answer Question Task type is supported.
 2. the Single-Answer Question Task type has 1x mobile-friendliness check, and that's a test to see if the question length is shorter than 200 characters.
 
-If you want to add a new Task type, add a new entry to taskValidatorFunctions, VALID_TASK_TYPES_FOR_MOBILE, and MOBILE_VALIDATION_STRINGS.taskValidations.
+When you want to add a new Task type, add a new entry to taskValidatorFunctions and VALID_TASK_TYPES_FOR_MOBILE.
 
-If you want to add a new mobile-friendliness check, then add a testing function to taskValidatorFunctions[YOUR_TASK_TYPE_HERE]
+When you want to add a new mobile-friendliness check, then add a testing function to taskValidatorFunctions[YOUR_TASK_TYPE_HERE], and the text for that testing function to TASK_VALIDATION_STRINGS.

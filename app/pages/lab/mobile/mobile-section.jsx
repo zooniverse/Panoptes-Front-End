@@ -3,7 +3,7 @@ import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
-import { ValidationValue, MOBILE_VALIDATION_STRINGS } from './mobile-validations';
+import { ValidationValue, TASK_VALIDATION_STRINGS } from './mobile-validations';
 import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
@@ -19,7 +19,9 @@ counterpart.registerTranslations('en', {
     projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
-    ...MOBILE_VALIDATION_STRINGS,  // Strings for individual task validations are listed in mobile-validations.js
+    taskValidations: {
+      ...TASK_VALIDATION_STRINGS,  // Strings for individual task validations are listed in mobile-validations.js
+    },
   }
 });
 
