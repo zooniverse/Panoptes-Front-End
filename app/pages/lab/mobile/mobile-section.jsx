@@ -3,7 +3,7 @@ import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
-import { ValidationValue } from './mobile-validations';
+import { ValidationValue, MOBILE_VALIDATION_STRINGS } from './mobile-validations';
 import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
@@ -15,25 +15,11 @@ counterpart.registerTranslations('en', {
       iphone: 'Zooniverse for iOS',
       android: 'Zooniverse for Android'
     },
-    taskValidations: {
-      taskQuestionNotTooLong: 'Question has less than 200 characters',
-      taskInstructionNotTooLong: 'Instruction has less than 200 characters',
-      workflowNotTooManyShortcuts: 'Has less than three shortcuts',
-      workflowDoesNotContainShortcuts: 'Has no shortcuts',
-      workflowDoesNotUseGroupedSubjectSelection: 'Does not use grouped subject selection',
-      taskFeedbackDisabled: 'Cannot provide feedback',
-      workflowQuestionHasOneOrLessImages: 'Task question has no more than one image',
-      workflowInstructionHasOneOrLessImages: 'Task instruction has no more than one image',
-      workflowOnlyHasCompatibleTasks: '⁉️ DEBUG: Every other Task in this Workflow must be OK',
-      drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
-      drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
-      drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks',
-      questionTaskHasYesAnswerAsFirstAnswer: 'If you have a Yes/No Question Task, we recommend listing Yes as the first option so that it appears on the right (based on expectation around swipe design across mobile apps).'
-    },
     projectEligible: 'Check this box to enable your workflow on mobile.',
     projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
+    ...MOBILE_VALIDATION_STRINGS,
   }
 });
 

@@ -177,3 +177,21 @@ export const taskValidatorFunctions = {
     workflowOnlyHasCompatibleTasks,
   }
 };
+
+export const MOBILE_VALIDATION_STRINGS = {
+  taskValidations: {
+    taskQuestionNotTooLong: 'Question has less than 200 characters',
+    taskInstructionNotTooLong: 'Instruction has less than 200 characters',
+    workflowNotTooManyShortcuts: 'Has less than three shortcuts',
+    workflowDoesNotContainShortcuts: 'Has no shortcuts',
+    workflowDoesNotUseGroupedSubjectSelection: 'Does not use grouped subject selection',
+    taskFeedbackDisabled: 'Cannot provide feedback',
+    workflowQuestionHasOneOrLessImages: 'Task question has no more than one image',
+    workflowInstructionHasOneOrLessImages: 'Task instruction has no more than one image',
+    workflowOnlyHasCompatibleTasks: '⁉️ DEBUG: Every other Task in this Workflow must be OK',
+    drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
+    drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
+    drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks',
+    questionTaskHasYesAnswerAsFirstAnswer: 'If you have a Yes/No Question Task, we recommend listing Yes as the first option so that it appears on the right (based on expectation around swipe design across mobile apps).'
+  }
+}
