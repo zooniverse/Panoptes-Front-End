@@ -19,7 +19,7 @@ counterpart.registerTranslations('en', {
     projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
-    ...MOBILE_VALIDATION_STRINGS,
+    ...MOBILE_VALIDATION_STRINGS,  // Strings for individual task validations are listed in mobile-validations.js
   }
 });
 
