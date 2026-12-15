@@ -1,11 +1,9 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import PropTypes from 'prop-types';
-import filter from 'lodash/filter';
 import every from 'lodash/every';
 import reduce from 'lodash/reduce';
 import MobileSection from './mobile-section';
 import ValidationValue, { convertBooleanToValidation } from './mobile-validations';
-import { values } from 'lodash';
 
 const VALID_QUESTION_LENGTH = 200;
 const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing', 'textFromSubject'];
