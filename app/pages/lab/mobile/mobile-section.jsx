@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
