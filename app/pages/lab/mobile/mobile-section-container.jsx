@@ -38,10 +38,11 @@ class MobileSectionContainer extends Component {
     return (
       <MobileSection
         checked={checked}
+        currentTaskValidations={this.state.currentTaskValidations}
         isCurrentTaskMobileFriendly={isValidTaskType}
         isWorkflowMobileFriendly={this.state.isMobileFriendly}
+        taskKey={this.props.taskKey}
         toggleChecked={this.toggleChecked}
-        currentTaskValidations={this.state.currentTaskValidations}
         workflowOverview={this.state.workflowOverview}
       />
     );
@@ -92,8 +93,6 @@ class MobileSectionContainer extends Component {
       project: props.project
     })
 
-    console.log('+++ workflowOverview', workflowOverview)
-
     // Is this workflow as a whole mobile friendly?
     // The overallStatus checks if either workflowStatus or taskStatus has failed or has a warning.
     const isMobileFriendly = workflowOverview.overallStatus !== 'fail'
@@ -122,6 +121,7 @@ MobileSectionContainer.propTypes = {
     type: PropTypes.string,
     unlinkedTask: PropTypes.string
   }),
+  taskKey: PropTypes.string,
   workflow: PropTypes.shape({
     configuration: PropTypes.object,
     mobile_friendly: PropTypes.bool,

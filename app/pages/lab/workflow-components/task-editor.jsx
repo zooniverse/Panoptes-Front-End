@@ -39,6 +39,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
           project={project}
           workflow={workflow}
           task={task}
+          taskKey={selectedTaskKey}
         />
       </div>
 
@@ -77,6 +78,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
         project={project}
         workflow={workflow}
         task={task}
+        taskKey={selectedTaskKey}
       />
 
       <AutoSave resource={workflow}>

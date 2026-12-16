@@ -59,6 +59,14 @@ const iconColorFromValidation = (validation) => {
   }
 };
 
+function ValidationIcon ({ value: validationValue }) {
+  const icon = iconFromValidation(validationValue);
+  const color = iconColorFromValidation(validationValue);
+  return (
+    <i className={`fa ${icon}`} style={{ color }} aria-hidden="true" />
+  )
+}
+
 const renderLink = (link, key) => {
   return (
     <li key={link}>
@@ -76,12 +84,10 @@ const renderLink = (link, key) => {
 };
 
 const renderValidation = (validationValue, validationCheckName, category = 'taskValidations') => {
-  const icon = iconFromValidation(validationValue);
-  const color = iconColorFromValidation(validationValue);
   return (
     <li key={validationCheckName}>
+      <ValidationIcon value={validationValue} />
       <Translate content={`mobileSection.${category}.${validationCheckName}`} component="small" />
-      <i className={`fa ${icon}`} style={{ color }} aria-hidden="true" />
     </li>
   );
 };
@@ -97,8 +103,11 @@ class MobileSection extends Component {
   render () {
 
     const {
+      checked,
       isCurrentTaskMobileFriendly,
       isWorkflowMobileFriendly,
+      taskKey,
+      toggleChecked,
       workflowOverview,
     } = this.props
 
@@ -121,8 +130,8 @@ class MobileSection extends Component {
                 id="mobile_friendly"
                 type="checkbox"
                 disabled={!isWorkflowMobileFriendly}
-                onChange={this.props.toggleChecked}
-                checked={this.props.checked}
+                onChange={toggleChecked}
+                checked={checked}
               />
               {' '}
               Enable on mobile app
@@ -140,18 +149,26 @@ class MobileSection extends Component {
               )}
               {workflowOverview.tasksStatus !== 'fail' ? (
                 <li>
-                  <small>🟢 ALL TASKS ARE OK </small>
+                  <ValidationIcon value='pass' />
+                  <small>ALL TASKS ARE OK</small>
                 </li>
               ) : (<>
                 <li>
-                  <small>🔴 THE FOLLOWING TASKS HAVE ISSUES: </small>
+                  <ValidationIcon value='fail' />
+                  <small>THE FOLLOWING TASKS HAVE ISSUES:</small>
                 </li>
                 {workflowOverview?.tasksValidations
                   ?.filter(tv => tv.status === 'fail')
                   ?.map(tv => (
                   <li key={tv.taskKey}>
+                    <ValidationIcon value={tv.status} />
                     <small>
-                      {tv.taskKey} - {tv.status} - {tv.message || 'Examine the task for details'}
+                      {tv.taskKey}: {' '}
+                      {tv.taskKey === taskKey ? (
+                        'See below'
+                      ) : (
+                        tv.message || 'Examine the task for details'
+                      )}
                     </small>
                   </li>
                 ))}
@@ -176,7 +193,7 @@ class MobileSection extends Component {
   }
 
   renderControlsForValidTask () {
-    const { currentTaskValidations } = this.props
+    const { currentTaskValidations, taskKey } = this.props
 
     const warningView = (
       <p>
@@ -187,7 +204,7 @@ class MobileSection extends Component {
 
 
     return (<>
-      <p>HERE ARE THE VALIDATIONS FOR <b>THIS TASK</b>:</p>
+      <p>HERE ARE THE VALIDATIONS FOR <b>THIS TASK ({taskKey})</b>:</p>
       <ul>
         {Object.entries(currentTaskValidations || {}).map(([validationName, validationValue]) =>
           renderValidation(validationValue, validationName, 'taskValidations')
