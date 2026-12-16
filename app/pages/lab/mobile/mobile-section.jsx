@@ -88,22 +88,21 @@ const renderValidation = (validationValue, validationCheckName, category = 'task
 
 class MobileSection extends Component {
 
-  render() {
+  constructor (props) {
+    super(props)
+    this.renderControlsForValidTask = this.renderControlsForValidTask.bind(this)
+    this.renderControlsForInvalidTask = this.renderControlsForInvalidTask.bind(this)
+  }
+
+  render () {
 
     const {
-      isMobileFriendly,
-      currentTaskValidations,
+      isCurrentTaskMobileFriendly,
+      isWorkflowMobileFriendly,
       workflowOverview,
     } = this.props
 
-    const warningView = (
-      <p>
-        <i className={'fa fa-exclamation-triangle'} style={{ color: '#FFCC00', paddingRight: 5 }} aria-hidden="true" />
-        <Translate content={'mobileSection.imageWarning'} component="small" />
-      </p>
-    );
-
-    const helpTextKey = (isMobileFriendly) ? 'projectEligible' : 'projectIneligible';
+    const helpTextKey = (isWorkflowMobileFriendly) ? 'projectEligible' : 'projectIneligible';
 
     return (
       <section>
@@ -121,7 +120,7 @@ class MobileSection extends Component {
               <input
                 id="mobile_friendly"
                 type="checkbox"
-                disabled={!isMobileFriendly}
+                disabled={!isWorkflowMobileFriendly}
                 onChange={this.props.toggleChecked}
                 checked={this.props.checked}
               />
@@ -133,7 +132,7 @@ class MobileSection extends Component {
               <Translate content={`mobileSection.${helpTextKey}`} component="small" />
             </p>
 
-            <p>HERE'S THE STATUS FOR THE WORKFLOW OVERALL</p>
+            <p>HERE'S THE STATUS FOR THE <b>WORKFLOW OVERALL</b></p>
 
             <ul>
               {Object.entries(workflowOverview?.workflowValidations || {}).map(([validationName, validationValue]) =>
@@ -141,11 +140,11 @@ class MobileSection extends Component {
               )}
               {workflowOverview.tasksStatus !== 'fail' ? (
                 <li>
-                  <small>🟢 All Tasks are OK. </small>
+                  <small>🟢 ALL TASKS ARE OK </small>
                 </li>
               ) : (<>
                 <li>
-                  <small>🔴 The following tasks have issues: </small>
+                  <small>🔴 THE FOLLOWING TASKS HAVE ISSUES: </small>
                 </li>
                 {workflowOverview?.tasksValidations
                   ?.filter(tv => tv.status === 'fail')
@@ -159,35 +158,11 @@ class MobileSection extends Component {
               </>)}
             </ul>
 
-            <p>HERE ARE THE VALIDATIONS FOR <b>THIS TASK</b>:</p>
-
-            <ul>
-              {Object.entries(currentTaskValidations || {}).map(([validationName, validationValue]) =>
-                renderValidation(validationValue, validationName, 'taskValidations')
-              )}
-            </ul>
-
-            <p className="form-help">
-              <Translate content="mobileSection.download.disclaimer" component="small" />
-            </p>
-
-            <p className="form-help" style={{ fontSize: 'smaller' }}>
-              <Markdown>
-                {counterpart('mobileSection.download.help')}
-              </Markdown>
-            </p>
-
-            <ul>
-              {map(APP_STORE_LINKS, renderLink)}
-            </ul>
-
-            {
-              currentTaskValidations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+            {isCurrentTaskMobileFriendly
+              ? this.renderControlsForValidTask()
+              : this.renderControlsForInvalidTask()
             }
-
-            {
-              currentTaskValidations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
-            }
+            
           </div>
 
           <div className="workflow-mobile-form-right-panel">
@@ -199,13 +174,63 @@ class MobileSection extends Component {
       </section>
     );
   }
+
+  renderControlsForValidTask () {
+    const { currentTaskValidations } = this.props
+
+    const warningView = (
+      <p>
+        <i className={'fa fa-exclamation-triangle'} style={{ color: '#FFCC00', paddingRight: 5 }} aria-hidden="true" />
+        <Translate content={'mobileSection.imageWarning'} component="small" />
+      </p>
+    );
+
+
+    return (<>
+      <p>HERE ARE THE VALIDATIONS FOR <b>THIS TASK</b>:</p>
+      <ul>
+        {Object.entries(currentTaskValidations || {}).map(([validationName, validationValue]) =>
+          renderValidation(validationValue, validationName, 'taskValidations')
+        )}
+      </ul>
+
+      <p className="form-help">
+        <Translate content="mobileSection.download.disclaimer" component="small" />
+      </p>
+
+      <p className="form-help" style={{ fontSize: 'smaller' }}>
+        <Markdown>
+          {counterpart('mobileSection.download.help')}
+        </Markdown>
+      </p>
+
+      <ul>
+        {map(APP_STORE_LINKS, renderLink)}
+      </ul>
+
+      {
+        currentTaskValidations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+      }
+
+      {
+        currentTaskValidations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+      }
+    </>)
+  }
+
+  renderControlsForInvalidTask () {
+    return (<>
+      <p>SORRY THIS TASK ISN'T SUPPORTED BY THE ZOONIVERSE MOBILE APP.</p>
+    </>)
+  }
 }
 
 MobileSection.propTypes = {
   currentTaskValidations: PropTypes.shape({
     workflowQuestionHasOneOrLessImages: PropTypes.string
   }),
-  isMobileFriendly: PropTypes.bool,
+  isCurrentTaskMobileFriendly: PropTypes.bool,
+  isWorkflowMobileFriendly: PropTypes.bool,
   workflowOverview: PropTypes.object,
   toggleChecked: PropTypes.func,
   checked: PropTypes.bool

@@ -7,7 +7,6 @@ import { checkWorkflowOverview, taskValidatorFunctions, ValidationValue, VALID_T
 class MobileSectionContainer extends Component {
   constructor(props) {
     super(props);
-    this.renderMobileSection = this.renderMobileSection.bind(this);
     this.toggleChecked = this.toggleChecked.bind(this);
     this.toggleMobileFriendlyStatus = this.toggleMobileFriendlyStatus.bind(this);
     this.validate = this.validate.bind(this);
@@ -33,18 +32,14 @@ class MobileSectionContainer extends Component {
   }
 
   render() {
-    const isValidTaskType = VALID_TASK_TYPES_FOR_MOBILE.includes(this.props.task.type);
-    return (isValidTaskType)
-      ? this.renderMobileSection()
-      : null;
-  }
-
-  renderMobileSection() {
     const checked = this.props.workflow.mobile_friendly || false;
+    const isValidTaskType = VALID_TASK_TYPES_FOR_MOBILE.includes(this.props.task.type);
+
     return (
       <MobileSection
         checked={checked}
-        isMobileFriendly={this.state.isMobileFriendly}
+        isCurrentTaskMobileFriendly={isValidTaskType}
+        isWorkflowMobileFriendly={this.state.isMobileFriendly}
         toggleChecked={this.toggleChecked}
         currentTaskValidations={this.state.currentTaskValidations}
         workflowOverview={this.state.workflowOverview}
