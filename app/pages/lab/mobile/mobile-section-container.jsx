@@ -1,6 +1,5 @@
 import { Component } from 'react';
 import PropTypes from 'prop-types';
-import every from 'lodash/every';
 import reduce from 'lodash/reduce';
 import MobileSection from './mobile-section';
 import { checkWorkflowOverview, taskValidatorFunctions, ValidationValue, VALID_TASK_TYPES_FOR_MOBILE } from './mobile-validations';
@@ -14,7 +13,7 @@ class MobileSectionContainer extends Component {
     this.validate = this.validate.bind(this);
     this.state = {
       isMobileFriendly: false,
-      taskValidations: reduce(taskValidatorFunctions[props.task.type], (valObj, fn, key) => {
+      currentTaskValidations:  reduce(taskValidatorFunctions[props.task.type], (valObj, fn, key) => {
         valObj[key] = false;
         return valObj;
       }, {}),
@@ -47,7 +46,8 @@ class MobileSectionContainer extends Component {
         checked={checked}
         isMobileFriendly={this.state.isMobileFriendly}
         toggleChecked={this.toggleChecked}
-        taskValidations={this.state.taskValidations}
+        currentTaskValidations={this.state.currentTaskValidations}
+        workflowOverview={this.state.workflowOverview}
       />
     );
   }
@@ -87,7 +87,7 @@ class MobileSectionContainer extends Component {
 
   validate(props) {
     const validatorArgs = { task: props.task, workflow: props.workflow, project: props.project };
-    const taskValidations = reduce(taskValidatorFunctions[props.task.type], (validationObj, fn, key) => {
+    const currentTaskValidations = reduce(taskValidatorFunctions[props.task.type], (validationObj, fn, key) => {
       validationObj[key] = fn.call(this, validatorArgs);
       return validationObj;
     }, {});
@@ -105,7 +105,7 @@ class MobileSectionContainer extends Component {
 
     this.setState({
       isMobileFriendly,
-      taskValidations,
+      currentTaskValidations,
       workflowOverview,
     });
 

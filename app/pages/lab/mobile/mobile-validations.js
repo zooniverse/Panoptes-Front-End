@@ -29,7 +29,7 @@ export function checkWorkflowOverview ({ project, workflow }) {
     : pass
 
   const tasksValidations = checkEveryTaskInWorkflow({ project, workflow })
-  
+
   const tasksStatus =  
     Object.values(tasksValidations).some(t => t.status === fail) ? fail
     : Object.values(tasksValidations).some(t => t.status === warning) ? warning
@@ -43,7 +43,7 @@ export function checkWorkflowOverview ({ project, workflow }) {
   return {
     tasksValidations,  // Validations for ALL tasks.
     tasksStatus,  // Do ALL Tasks pass checks? 'pass'/'warning'/'fail'
-    workflowValidations,  // Validation specific to workflow settings only.
+    workflowValidations,  // Validations specific to workflow settings only. Object: { testName: 'pass'/'warning'/'fail' }
     workflowStatus,  // Does the Workflow pass checks? (Not inclusive of individual task checks.) 'pass'/'warning'/'fail'
     overallStatus,  // Combine the Tasks Status and Workflow Status. 'pass'/'warning'/'fail' 
   }
@@ -226,5 +226,5 @@ export const TASK_VALIDATION_STRINGS = {
 }
 
 export const WORKFLOW_VALIDATION_STRINGS = {
-  workflowDoesNotUseGroupedSubjectSelection: 'Does not use grouped subject selection',
+  workflowDoesNotUseGroupedSubjectSelection: 'Workflow does not use grouped subject selection',
 }
