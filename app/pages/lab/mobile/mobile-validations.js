@@ -15,6 +15,37 @@ export const VALID_QUESTION_LENGTH = 200
 export const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing', 'textFromSubject']
 export const MARKDOWN_IMAGE = /!\[[^\]]*](:?\([^)]*\)|\[[^\]]*])/g
 
+/*
+This checks the entire workflow to see if it's mobile friendly.
+
+- It does two things:
+  - It performs workflow-specific checks (e.g. "does this workflow use grouped
+    subjects?"
+  - It runs the task-specific checks on EVERY Task in the workflow, and then
+    gets a summary.
+- The final 'pass'/'warning'/'fail' value of _aggregated checks_ depends on the
+  "worst" value of any individual check. For example, the "output.taskStatus"
+  aggregates the validation results of all Tasks. If ANY of the Tasks fail ANY
+  of their checks, then this will be a 'fail'.
+
+Input:
+- Object with the following members:
+  - `project`: Zooniverse Project resource.
+  - `workflow`: Zooniverse Workflow resource.
+
+Output:
+- Object with the following members:
+  - `tasksValidations`: (array of objects) validations for ALL tasks.
+    e.g. [ { taskKey: 'T1', status: 'pass', message: '' },
+           { taskKey: 'T2', status: 'fail', message: 'invalidType' } ]
+  - `tasksStatus`: (string) Do ALL Tasks pass checks? 'pass'/'warning'/'fail'
+  - `workflowValidations`: (object) Validations specific to workflow settings
+    only. e.g. { testName: 'pass'/'warning'/'fail' }
+  - `workflowStatus`: (string) Does the Workflow pass checks? (Not inclusive of
+    individual task checks.) 'pass'/'warning'/'fail'
+  - overallStatus: (string) Do the Workflow-specific checks AND does every Task
+    checks pass? 'pass'/'warning'/'fail'
+ */
 export function checkWorkflowOverview ({ project, workflow }) {
   const { pass, warning, fail } = ValidationValue
 
