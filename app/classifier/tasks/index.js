@@ -15,6 +15,7 @@ import SubjectGroupComparisonTask from './subjectGroupComparison';
 import DataVisAnnotationTask from './dataVisAnnotation'
 import VolumetricTask from './volumetric';
 import GeoDrawingTask from './geoDrawing';
+import SunTimeTask from './sunTime';
 
 const tasks = {
   combo: ComboTask,
@@ -33,7 +34,8 @@ const tasks = {
   subjectGroupComparison: SubjectGroupComparisonTask,
   dataVisAnnotation: DataVisAnnotationTask,
   volumetric: VolumetricTask,
-  geoDrawing: GeoDrawingTask
+  geoDrawing: GeoDrawingTask,
+  sunTime: SunTimeTask
 };
 
 export default tasks;

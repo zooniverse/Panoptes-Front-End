@@ -14,6 +14,7 @@ TOOL_COLOR_OPTIONS = require('../../constants/toolColors').default
 # `import MinMaxEditor from './drawing/min-max-editor';`
 MinMaxEditor = require('./drawing/min-max-editor').default
 GridEditor = require('./drawing/grid-editor').default
+SunTimeSettingsEditor = require('./sunTime/settings-editor').default
 
 module.exports = createReactClass
   displayName: 'GenericTaskEditor'
@@ -36,6 +37,7 @@ module.exports = createReactClass
       when 'dataVisAnnotation' then ['instruction', 'tools']
       when 'volumetric' then ['instruction']
       when 'geoDrawing' then ['instruction', 'tools']
+      when 'sunTime' then ['instruction']
 
     isAQuestion = @props.task.type in ['single', 'multiple']
     canBeRequired = @props.task.type in ['single', 'multiple', 'text']
@@ -68,7 +70,7 @@ module.exports = createReactClass
         </div>}
       {' '}
 
-      {unless @props.task.type is 'geoDrawing'
+      {unless @props.task.type in ['geoDrawing', 'sunTime']
         <label className="pill-button">
           <AutoSave resource={@props.workflow}>
             <input type="checkbox" checked={@props.task.enableHidePrevMarks} onChange={@toggleHidePrevMarksEnabled} />{' '}
@@ -257,34 +259,39 @@ module.exports = createReactClass
                         <select name="#{@props.taskPrefix}.#{choicesKey}.#{index}.type" value={choice.type} onChange={handleChange}>
                           <option key="Point" value="Point">Point</option>
                           <option key="SegmentedLine" value="SegmentedLine">Segmented line</option>
+                          <option key="Polygon" value="Polygon">Polygon</option>
+                          <option key="TiePoint" value="TiePoint">Tie point pair</option>
                         </select>
                       </AutoSave>
                     </div>
 
-                    <div
-                      key="color"
-                      className="workflow-choice-setting"
-                    >
-                      <AutoSave resource={@props.workflow}>
-                        Color{' '}
-                        <select
-                          style={{background: choice.color}} 
-                          name="#{@props.taskPrefix}.#{choicesKey}.#{index}.color"
-                          value={choice.color}
-                          onChange={handleChange}
-                        >
-                          {for labelOption in TOOL_COLOR_OPTIONS
-                            <option
-                              key={labelOption.value}
-                              style={{ background: labelOption.value }}
-                              value={labelOption.value}
-                            >
-                              {labelOption.label}
-                            </option>}
-                        </select>
-                      </AutoSave>
-                    </div>
-                    
+                    if choice.type is 'TiePoint'
+                      null
+                    else
+                      <div
+                        key="color"
+                        className="workflow-choice-setting"
+                      >
+                        <AutoSave resource={@props.workflow}>
+                          Color{' '}
+                          <select
+                            style={{background: choice.color}}
+                            name="#{@props.taskPrefix}.#{choicesKey}.#{index}.color"
+                            value={choice.color}
+                            onChange={handleChange}
+                          >
+                            {for labelOption in TOOL_COLOR_OPTIONS
+                              <option
+                                key={labelOption.value}
+                                style={{ background: labelOption.value }}
+                                value={labelOption.value}
+                              >
+                                {labelOption.label}
+                              </option>}
+                          </select>
+                        </AutoSave>
+                      </div>
+
                     if choice.type is 'Point'
                       [<div
                         key="uncertainty_circle"
@@ -319,31 +326,101 @@ module.exports = createReactClass
                           maxPlaceholder='0'
                         />
                       </div>]
-                    else if choice.type is 'SegmentedLine'
+                    else if choice.type in ['SegmentedLine', 'Polygon']
+                      # A line and an area share their settings; an area needs at least 3 points.
+                      shape = if choice.type is 'Polygon' then 'area' else 'line'
                       <div
-                        key="segmented-line-bounds"
+                        key="path-bounds"
                         className="workflow-choice-setting"
                       >
-                        <strong>Number of lines</strong>{' '}
-                        <small>(controls how many lines the volunteer may draw)</small>
+                        <strong>Number of {shape}s</strong>{' '}
+                        <small>(controls how many {shape}s the volunteer may draw)</small>
                         <MinMaxEditor
-                          key='min-max-lines'
+                          key='min-max-paths'
                           workflow={@props.workflow}
                           name="#{@props.taskPrefix}.#{choicesKey}.#{index}"
                           choice={choice}
                         />
-                        <strong>Points per line</strong>{' '}
-                        <small>(controls vertices within a single drawn line)</small>
+                        <AutoSave resource={@props.workflow}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              name="#{@props.taskPrefix}.#{choicesKey}.#{index}.freehand"
+                              checked={choice.freehand ? false}
+                              onChange={handleChange}
+                            />{' '}
+                            Freehand mode{' '}
+                            <small>(volunteers drag to draw the {shape})</small>
+                          </label>
+                        </AutoSave>
+                        <br />
+                        <strong>Points per {shape}</strong>{' '}
+                        <small>(controls vertices within a single drawn {shape})</small>
+                        {if choice.freehand
+                          <div className="disabled-section">
+                            <small>Freehand {shape} has no points-per-{shape} limit.</small>
+                          </div>
+                        else
+                          <MinMaxEditor
+                            key='min-max-vertices'
+                            workflow={@props.workflow}
+                            name="#{@props.taskPrefix}.#{choicesKey}.#{index}"
+                            choice={choice}
+                            minKey='min_vertices'
+                            maxKey='max_vertices'
+                            minLimit={if choice.type is 'Polygon' then 3 else 2}
+                          />}
+                      </div>
+                    else if choice.type is 'TiePoint'
+                      [<div
+                        key="tie-point-bounds"
+                        className="workflow-choice-setting"
+                      >
+                        <strong>Number of pairs</strong>{' '}
+                        <small>(controls how many map-to-photo pairs the volunteer may place)</small>
                         <MinMaxEditor
-                          key='min-max-vertices'
+                          key='min-max-pairs'
                           workflow={@props.workflow}
                           name="#{@props.taskPrefix}.#{choicesKey}.#{index}"
                           choice={choice}
-                          minKey='min_vertices'
-                          maxKey='max_vertices'
-                          minLimit={2}
+                          maxPlaceholder='4'
                         />
                       </div>
+
+                      <div
+                        key="transform_method"
+                        className="workflow-choice-setting"
+                      >
+                        <AutoSave resource={@props.workflow}>
+                          Transform method{' '}
+                          <select
+                            name="#{@props.taskPrefix}.#{choicesKey}.#{index}.transform_method"
+                            value={choice.transform_method ? 'similarity'}
+                            onChange={handleChange}
+                          >
+                            <option value="similarity">Similarity (shift, rotate, scale)</option>
+                            <option value="affine">Affine (shift, rotate, scale, skew)</option>
+                          </select>
+                        </AutoSave>
+                      </div>
+
+                      <div
+                        key="preview"
+                        className="workflow-choice-setting"
+                      >
+                        <AutoSave resource={@props.workflow}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              name="#{@props.taskPrefix}.#{choicesKey}.#{index}.preview"
+                              checked={choice.preview ? false}
+                              onChange={handleChange}
+                            />{' '}
+                            Preview photo on map{' '}
+                            <small>(lets volunteers lay the photo over the map, placed by their pairs)</small>
+                          </label>
+                        </AutoSave>
+                      </div>]
                     else
                       null
                     ]
@@ -393,6 +470,9 @@ module.exports = createReactClass
                     <small className="form-help"><b>anchored ellipse</b>: creates an ellipes in the center of the subject during the first click, and does not allow it to be dragged.</small>}}
                 </div>}
         </div>}
+
+      {if @props.task.type is 'sunTime'
+        <SunTimeSettingsEditor workflow={@props.workflow} task={@props.task} taskPrefix={@props.taskPrefix} />}
 
       {unless @props.task.type is 'single' or @props.isSubtask
         <div>

@@ -7,6 +7,8 @@ import RetirementRulesEditor from '../../components/retirement-rules-editor.cjsx
 import { Link } from 'react-router';
 import LayoutOptions from './components/layout-options.jsx';
 import FemMultiImageSubjectOptionsEditor from './components/fem-multi-image-subject-options-editor.jsx';
+import MapProjectionEditor from './components/map-projection-editor.jsx';
+import MapViewerSettingsEditor from './components/map-viewer-settings-editor.jsx';
 import MapTileLayersEditor from './components/map-tile-layers-editor.jsx';
 import MapOverlayLayersEditor from './components/map-overlay-layers-editor.jsx';
 import ExternalWorkflowEditor from './components/external-workflow-editor.jsx';
@@ -335,6 +337,14 @@ export class EditWorkflowPage extends Component {
                             <small><strong>GeoDrawing</strong></small>
                           </button>
                         </AutoSave> : undefined}{' '}
+                      {this.canUseTask(this.props.project, "mapping") ?
+                        <AutoSave resource={this.props.workflow}>
+                          <button type="button" className="minor-button" onClick={this.addNewTask.bind(this, "sunTime")} title="Time of day Task: the volunteer moves a time slider until the shadows on the map match the shadows in the photo.">
+                            <i className="fa fa-sun-o fa-2x"></i>
+                            <br />
+                            <small><strong>Time of day</strong></small>
+                          </button>
+                        </AutoSave> : undefined}{' '}
                       </div> : undefined}
                 </div>
 
@@ -424,6 +434,10 @@ export class EditWorkflowPage extends Component {
 
             {Array.from(this.props.project.experimental_tools).includes('mapping') ?
               <div>
+                <MapProjectionEditor workflow={this.props.workflow} />
+                <hr />
+                <MapViewerSettingsEditor workflow={this.props.workflow} />
+                <hr />
                 <MapTileLayersEditor workflow={this.props.workflow} />
                 <hr />
                 <MapOverlayLayersEditor workflow={this.props.workflow} />
