@@ -24,8 +24,8 @@ export function checkWorkflowOverview ({ project, workflow }) {
   }, {})
 
   const workflowStatus =
-    Object.values(workflowValidations).some(t => t.status === fail) ? fail
-    : Object.values(workflowValidations).some(t => t.status === warning) ? warning
+    Object.values(workflowValidations).some(t => t === fail) ? fail
+    : Object.values(workflowValidations).some(t => t === warning) ? warning
     : pass
 
   const tasksValidations = checkEveryTaskInWorkflow({ project, workflow })
