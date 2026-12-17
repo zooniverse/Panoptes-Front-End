@@ -17,8 +17,18 @@ counterpart.registerTranslations('en', {
     },
     projectEligible: 'Check this box to enable your workflow on mobile.',
     projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
+    workflowOverview: 'Here\'s the status of the **overall workflow**:',
+    taskOverview: 'Here\'s the status of the **current task**:',
+    taskIsInvalid: 'Sorry, but this task type isn\'t supported on the mobile app.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
+    validationInfo: {
+      workflowOverviewTaskStatusGood: 'All tasks in this workflow are OK.',
+      workflowOverviewTaskStatusBad: 'Some tasks in this workflow have issues:',
+      currentTaskHasIssues: 'the current task has issues. See below for details.',
+      anotherTaskHasIssues: 'examine this task for details.',
+      invalidType: 'this task type isn\'t supported on the mobile app.'
+    },
     workflowValidations: {
       ...WORKFLOW_VALIDATION_STRINGS,  // Strings for overall workflow validations are listed in mobile-validations.js
     },
@@ -144,7 +154,9 @@ class MobileSection extends Component {
               <Translate content={`mobileSection.${helpTextKey}`} component="small" />
             </p>
 
-            <p>HERE'S THE STATUS FOR THE <b>WORKFLOW OVERALL</b></p>
+            <Markdown className='small'>
+              {counterpart('mobileSection.workflowOverview')}
+            </Markdown>
 
             <ul>
               {Object.entries(workflowOverview?.workflowValidations || {}).map(([validationName, validationValue]) =>
@@ -153,12 +165,12 @@ class MobileSection extends Component {
               {workflowOverview.tasksStatus !== 'fail' ? (
                 <li>
                   <ValidationIcon value='pass' />
-                  <small>ALL TASKS ARE OK</small>
+                  <Translate content={'mobileSection.validationInfo.workflowOverviewTaskStatusGood'} component='small' />
                 </li>
               ) : (<>
                 <li>
                   <ValidationIcon value='fail' />
-                  <small>THE FOLLOWING TASKS HAVE ISSUES:</small>
+                  <Translate content={'mobileSection.validationInfo.workflowOverviewTaskStatusBad'} component='small' />
                 </li>
                 {workflowOverview?.tasksValidations
                   ?.filter(tv => tv.status === 'fail')
@@ -168,9 +180,11 @@ class MobileSection extends Component {
                     <small>
                       {tv.taskKey}: {' '}
                       {tv.taskKey === taskKey ? (
-                        'SEE BELOW'
+                        counterpart('mobileSection.validationInfo.currentTaskHasIssues')
                       ) : (
-                        tv.message || 'EXAMINE THE TASK FOR DETAILS'
+                        tv.message
+                        ? counterpart(`mobileSection.validationInfo.${tv.message}`)
+                        : counterpart('mobileSection.validationInfo.anotherTaskHasIssues')
                       )}
                     </small>
                   </li>
@@ -205,9 +219,10 @@ class MobileSection extends Component {
       </p>
     );
 
-
     return (<>
-      <p>HERE ARE THE VALIDATIONS FOR <b>THIS TASK ({taskKey})</b>:</p>
+      <Markdown className='small'>
+        {counterpart('mobileSection.taskOverview')}
+      </Markdown>
       <ul>
         {Object.entries(currentTaskValidations || {}).map(([validationName, validationValue]) =>
           renderValidation(validationValue, validationName, 'taskValidations')
@@ -244,7 +259,7 @@ class MobileSection extends Component {
 
   renderControlsForInvalidTask () {
     return (<>
-      <p><ValidationIcon value='fail' /> SORRY THIS TASK ISN'T SUPPORTED BY THE ZOONIVERSE MOBILE APP.</p>
+      <p><ValidationIcon value='fail' /> <Translate content={`mobileSection.taskIsInvalid`} component='small' /></p>
     </>)
   }
 }
