@@ -126,7 +126,7 @@ class MobileSection extends Component {
           <div className="workflow-mobile-form-left-panel">
 
             <label
-              className="pill-button"
+              className={`pill-button ${!isWorkflowMobileFriendly ? 'disabled' : ''} ${checked ? 'checked' : ''}`}
               htmlFor="mobile_friendly"
             >
               <input
@@ -168,9 +168,9 @@ class MobileSection extends Component {
                     <small>
                       {tv.taskKey}: {' '}
                       {tv.taskKey === taskKey ? (
-                        'See below'
+                        'SEE BELOW'
                       ) : (
-                        tv.message || 'Examine the task for details'
+                        tv.message || 'EXAMINE THE TASK FOR DETAILS'
                       )}
                     </small>
                   </li>
