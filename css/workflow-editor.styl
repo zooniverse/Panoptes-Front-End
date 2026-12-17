@@ -108,10 +108,28 @@
   margin: 1em 1em 1em 0
 
   li > .fa
-    margin-left: .4em
+    margin-right: .4em
 
   .form-help > .fa
     margin-right: .4em
+  
+  .small
+    color: COPY  // #646464
+    font-size: smaller
+  
+  .pill-button
+    display: flex
+    flex-direction: row
+    align-items: center
+    gap: 0.25em
+    padding: 0.25em 0.5em
+
+    &.disabled
+      color: COPY_GREY_MID  // #898989
+      background: BACKGROUND_COLOR // #EEF2F5
+    
+    &.checked
+      border: 1px solid SECOND_HIGHLIGHT // #38b978
 
 .workflow-mobile-form-right-panel
   min-width: 150px
