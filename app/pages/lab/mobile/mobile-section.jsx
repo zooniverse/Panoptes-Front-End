@@ -19,7 +19,7 @@ counterpart.registerTranslations('en', {
     projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
     workflowOverview: 'Here\'s the status of the **overall workflow**:',
     taskOverview: 'Here\'s the status of the **current task**:',
-    taskIsInvalid: 'Sorry, but this task type isn\'t supported on the mobile app.',
+    taskIsInvalid: 'Sorry, but the current task type isn\'t supported on the mobile app.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
     validationInfo: {
