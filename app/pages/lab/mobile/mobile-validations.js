@@ -169,13 +169,8 @@ function drawingTaskHasNoSubtasks({ task }) {
   return convertBooleanToValidation(!toolHasSubtasks)
 }
 
-function questionTaskHasYesAnswerAsFirstAnswer() {
-  return convertBooleanToValidation(true)
-}
-
 /*
 Collection of test functions for the overall Workflow.
-
 If you update this, please also update WORKFLOW_VALIDATION_STRINGS.
  */
 const workflowValidatorFunctions = {
@@ -184,7 +179,6 @@ const workflowValidatorFunctions = {
 
 /*
 Collection of test functions for individual Tasks, organised by Task types.
-
 If you update this, please also update TASK_VALIDATION_STRINGS and
 VALID_TASK_TYPES_FOR_MOBILE
  */
@@ -192,7 +186,6 @@ export const taskValidatorFunctions = {
   single: {
     taskQuestionNotTooLong,
     workflowQuestionHasOneOrLessImages,
-    questionTaskHasYesAnswerAsFirstAnswer,
   },
   multiple: {
     taskQuestionNotTooLong,
@@ -211,6 +204,10 @@ export const taskValidatorFunctions = {
   }
 }
 
+export const TASK_INFO_STRINGS = {
+  single: 'If you have a Yes/No Question Task, we recommend listing Yes as the first option so that it appears on the right (based on expectation around swipe design across mobile apps).'
+}
+
 export const TASK_VALIDATION_STRINGS = {
   taskQuestionNotTooLong: 'Question has less than 200 characters',
   taskInstructionNotTooLong: 'Instruction has less than 200 characters',
@@ -222,7 +219,6 @@ export const TASK_VALIDATION_STRINGS = {
   drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
   drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
   drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks',
-  questionTaskHasYesAnswerAsFirstAnswer: 'If you have a Yes/No Question Task, we recommend listing Yes as the first option so that it appears on the right (based on expectation around swipe design across mobile apps).'
 }
 
 export const WORKFLOW_VALIDATION_STRINGS = {

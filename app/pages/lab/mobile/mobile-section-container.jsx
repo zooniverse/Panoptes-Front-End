@@ -41,6 +41,7 @@ class MobileSectionContainer extends Component {
         currentTaskValidations={this.state.currentTaskValidations}
         isCurrentTaskMobileFriendly={isValidTaskType}
         isWorkflowMobileFriendly={this.state.isMobileFriendly}
+        task={this.props.task}
         taskKey={this.props.taskKey}
         toggleChecked={this.toggleChecked}
         workflowOverview={this.state.workflowOverview}

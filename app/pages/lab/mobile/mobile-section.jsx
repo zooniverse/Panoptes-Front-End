@@ -3,7 +3,7 @@ import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
-import { ValidationValue, TASK_VALIDATION_STRINGS, WORKFLOW_VALIDATION_STRINGS } from './mobile-validations';
+import { ValidationValue, TASK_INFO_STRINGS, TASK_VALIDATION_STRINGS, WORKFLOW_VALIDATION_STRINGS } from './mobile-validations';
 import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
@@ -20,7 +20,10 @@ counterpart.registerTranslations('en', {
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
     workflowValidations: {
-      ...WORKFLOW_VALIDATION_STRINGS,
+      ...WORKFLOW_VALIDATION_STRINGS,  // Strings for overall workflow validations are listed in mobile-validations.js
+    },
+    taskInfo: {
+      ...TASK_INFO_STRINGS,  // Additional information for tasks are listed in mobile-validations.js 
     },
     taskValidations: {
       ...TASK_VALIDATION_STRINGS,  // Strings for individual task validations are listed in mobile-validations.js
@@ -193,7 +196,7 @@ class MobileSection extends Component {
   }
 
   renderControlsForValidTask () {
-    const { currentTaskValidations, taskKey } = this.props
+    const { currentTaskValidations, task, taskKey } = this.props
 
     const warningView = (
       <p>
@@ -211,15 +214,19 @@ class MobileSection extends Component {
         )}
       </ul>
 
+      {TASK_INFO_STRINGS[task?.type] && (
+        <Markdown className='small'>
+          {counterpart(`mobileSection.taskInfo.${task?.type}`)}
+        </Markdown>
+      )}
+
       <p className="form-help">
         <Translate content="mobileSection.download.disclaimer" component="small" />
       </p>
 
-      <p className="form-help" style={{ fontSize: 'smaller' }}>
-        <Markdown>
-          {counterpart('mobileSection.download.help')}
-        </Markdown>
-      </p>
+      <Markdown className='small'>
+        {counterpart('mobileSection.download.help')}
+      </Markdown>
 
       <ul>
         {map(APP_STORE_LINKS, renderLink)}
@@ -237,20 +244,23 @@ class MobileSection extends Component {
 
   renderControlsForInvalidTask () {
     return (<>
-      <p>SORRY THIS TASK ISN'T SUPPORTED BY THE ZOONIVERSE MOBILE APP.</p>
+      <p><ValidationIcon value='fail' /> SORRY THIS TASK ISN'T SUPPORTED BY THE ZOONIVERSE MOBILE APP.</p>
     </>)
   }
 }
 
 MobileSection.propTypes = {
+  checked: PropTypes.bool,
+  currentTaskType: PropTypes.string,
   currentTaskValidations: PropTypes.shape({
     workflowQuestionHasOneOrLessImages: PropTypes.string
   }),
   isCurrentTaskMobileFriendly: PropTypes.bool,
   isWorkflowMobileFriendly: PropTypes.bool,
-  workflowOverview: PropTypes.object,
+  task: PropTypes.object,
+  taskKey: PropTypes.string,
   toggleChecked: PropTypes.func,
-  checked: PropTypes.bool
+  workflowOverview: PropTypes.object,
 };
 
 export default MobileSection;
