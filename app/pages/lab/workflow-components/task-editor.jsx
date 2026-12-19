@@ -6,6 +6,7 @@ import taskComponents from '../../../classifier/tasks/index.js';
 
 export default function TaskEditor({ pfeLab = false, onDelete, project, selectedTaskKey, workflow }) {
   const task = workflow.tasks[selectedTaskKey];
+  const workflowConfig = workflow?.configuration || {};
 
   function updateTask(taskDescription) {
     const changes = {
@@ -16,8 +17,9 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
 
   function updateWorkflowConfig (key, value) {
     const changes = {
-      [`workflow.configuration.${key}`]: value
+      [`configuration.${key}`]: value
     }
+    return workflow.update(changes).save();
   }
 
   function handleTaskDelete(event) {
@@ -64,7 +66,9 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
       <br />
       <FeedbackSection
         task={task}
-        saveFn={updateTask}
+        updateTask={updateTask}
+        workflowConfig={workflowConfig}
+        updateWorkflowConfig={updateWorkflowConfig}
       />
       <hr />
       <br />
