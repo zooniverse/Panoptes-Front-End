@@ -7,11 +7,17 @@ import taskComponents from '../../../classifier/tasks/index.js';
 export default function TaskEditor({ pfeLab = false, onDelete, project, selectedTaskKey, workflow }) {
   const task = workflow.tasks[selectedTaskKey];
 
-  function udpateTask(taskDescription) {
+  function updateTask(taskDescription) {
     const changes = {
       [`tasks.${selectedTaskKey}`]: taskDescription
     };
     return workflow.update(changes).save();
+  }
+
+  function updateWorkflowConfig (key, value) {
+    const changes = {
+      [`workflow.configuration.${key}`]: value
+    }
   }
 
   function handleTaskDelete(event) {
@@ -39,7 +45,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
             task={taskWithDefaults}
             taskPrefix={`tasks.${selectedTaskKey}`}
             project={project}
-            onChange={udpateTask}
+            onChange={updateTask}
           />
         </ShortcutEditor>
       : TaskEditorComponent ?
@@ -48,7 +54,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
           task={taskWithDefaults}
           taskPrefix={`tasks.${selectedTaskKey}`}
           project={project}
-          onChange={udpateTask}
+          onChange={updateTask}
           pfeLab={pfeLab}
         />
       :
@@ -58,7 +64,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
       <br />
       <FeedbackSection
         task={task}
-        saveFn={udpateTask}
+        saveFn={updateTask}
       />
       <hr />
       <br />
