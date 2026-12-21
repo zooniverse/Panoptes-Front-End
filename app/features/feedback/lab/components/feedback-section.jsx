@@ -12,7 +12,16 @@ counterpart.registerTranslations('en', {
     help: 'Feedback can help your volunteers improve their accuracy by checking their classification of known subjects, and reporting back on the results in the classification summary. Feedback is only available for certain task types and can be configured with a variety of rules. For more information, see %(feedbackHelpLink)s.',
     newRule: 'Create new feedback rule',
     edit: 'Edit',
-    del: 'Delete'
+    del: 'Delete',
+    trainingConfig: {
+      info: 'The following configuration values affect the whole workflow.',
+      setIds: 'Training Set IDs',
+      setIdsHelp: 'Comma-separated numbers. Example: 1001,1002,1003',
+      chances: 'Training Chances',
+      chancesHelp: 'Comma-separated numbers. Example: 0.1,0.25,0.5',
+      defaultChance: 'Tranining Default Chance',
+      defaultChanceHelp: 'A single number. Example: 0.5',
+    },
   }
 });
 /* eslint-enable max-len */
@@ -91,24 +100,27 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
         onClick={editRule.bind(this, {})}
       />
 
-      <div style={{ margin: '1em 0', color: '#646464', border: '1px solid #c0c0c0', padding: '0.25em 0.5em' }}>
-        <p style={{ fontSize: 'smaller' }}>The following configuration will apply to the <strong>whole workflow</strong>:</p>
+      {/*
+      Training Configuration Section
+      Changes here applies to the WORKFLOW (i.e. workflow.configuration.etc)
+      instead of making changes to the current TASK.
+       */}
+      <div className='feedback-section__training-config'>
+        <p>
+          <Translate
+            content="FeedbackSection.trainingConfig.info"
+            component="small"
+          />
+        </p>
         <label>
-          Training Set IDs:{' '}
+          {counterpart('FeedbackSection.trainingConfig.setIds')}:{' '}
           <input
             type="text"
           />
         </label>
-        <p style={{ fontSize: 'smaller' }}>Comma-separated numbers. Example: 1001,1002,1003</p>
+        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.setIdsHelp')}</p>
         <label>
-          Training Chances:{' '}
-          <input
-            type="text"
-          />
-        </label>
-        <p style={{ fontSize: 'smaller' }}>Comma-separated numbers. Example: 0.1,0.25,0.5</p>
-        <label>
-          Training Default Chance:{' '}
+          {counterpart('FeedbackSection.trainingConfig.chances')}:{' '}
           <input
             data-trainingconfigname='training_default_chance'
             onBlur={onTrainingConfigBlur}
@@ -117,8 +129,18 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
             value={currentTrainingConfig?.['training_default_chance']}
           />
         </label>
-        <p style={{ fontSize: 'smaller' }}>A single number. Example: 0.5 (i.e. 50% chance)</p>
-
+        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.chancesHelp')}</p>
+        <label>
+          {counterpart('FeedbackSection.trainingConfig.defaultChance')}:{' '}
+          <input
+            data-trainingconfigname='training_default_chance'
+            onBlur={onTrainingConfigBlur}
+            onChange={onTrainingConfigChange}
+            type='text'
+            value={currentTrainingConfig?.['training_default_chance']}
+          />
+        </label>
+        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.defaultChanceHelp')}</p>
       </div>
     </div>
   );
