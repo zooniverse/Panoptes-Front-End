@@ -57,20 +57,33 @@ class FeedbackSectionContainer extends Component {
   // Updates the Workflow's configuration with training data.
   // - Also enforces valid value ranges.
   // - Also also returns the corrected/cleaned value so the UI can update too.
-  updateTrainingConfig (configName, value) {
+  updateTrainingConfig (configName, value = '') {
     let correctedValue = value
 
     switch (configName) {
       case 'training_set_ids':
-        break;
+        correctedValue = value
+          .split(',')
+          .map(v => parseFloat(v))
+          .filter(v => !isNaN(v))
+        if (correctedValue.length === 0) { correctedValue = undefined }
+        break
+      
       case 'training_chances':
-        break;
+        correctedValue = value
+          .split(',')
+          .map(v => parseFloat(v))
+          .filter(v => !isNaN(v))
+        if (correctedValue.length === 0) { correctedValue = undefined }
+        break
+
       case 'training_default_chance':
         correctedValue = parseFloat(value)
         if (isNaN(correctedValue)) {
           correctedValue = undefined
         }
-        break;
+        break
+        
       default:
         // Whoops, not a recognised training config name.
         return null

@@ -26,14 +26,30 @@ counterpart.registerTranslations('en', {
 });
 /* eslint-enable max-len */
 
+
+/*
+Converts an Array, a String, or a possible non-value to a String. We need this
+function because the values returned from workflow.configuration.whatever can be
+a bit ad-hoc. Here's the input=>output logic
+- undefined or null => ""
+- [1,2,3] => "1,2,3"
+- "text" => "text"
+- Fallback: "" (empty string)
+ */
+function valueToString (val) {
+  if (val === undefined || val === null) return ''
+  if (Array.isArray(val)) return val.join(',')
+  return val?.toString() || ''
+}
+
 function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, updateTrainingConfig }) {
   const feedbackHelpLink = <a href="https://help.zooniverse.org/next-steps/feedback/" target="_blank">Zooniverse Help / Next Steps / Feedback</a>;
 
   // Buffer for user input. Data is stored here as strings.
   const [ currentTrainingConfig, setCurrentTrainingConfig ] = useState({ 
-    training_set_ids: trainingConfig?.training_set_ids || '',
-    training_chances: trainingConfig?.training_chances || '',
-    training_default_chance: trainingConfig?.training_default_chance || '',
+    training_set_ids: valueToString(trainingConfig?.training_set_ids),
+    training_chances: valueToString(trainingConfig?.training_chances),
+    training_default_chance: valueToString(trainingConfig?.training_default_chance),
   })
 
   function onTrainingConfigBlur (e) {
@@ -41,7 +57,7 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
     const configValue = e.target.value
 
     const correctedValue = updateTrainingConfig(configName, configValue)
-    const correctedValueAsString = correctedValue?.toString() || ''
+    const correctedValueAsString = valueToString(correctedValue)
     const updatedConfig = {
       ...currentTrainingConfig,
       [configName]: correctedValueAsString
@@ -115,18 +131,22 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
         <label>
           {counterpart('FeedbackSection.trainingConfig.setIds')}:{' '}
           <input
-            type="text"
+            data-trainingconfigname='training_set_ids'
+            onBlur={onTrainingConfigBlur}
+            onChange={onTrainingConfigChange}
+            type='text'
+            value={currentTrainingConfig?.['training_set_ids']}
           />
         </label>
         <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.setIdsHelp')}</p>
         <label>
           {counterpart('FeedbackSection.trainingConfig.chances')}:{' '}
           <input
-            data-trainingconfigname='training_default_chance'
+            data-trainingconfigname='training_chances'
             onBlur={onTrainingConfigBlur}
             onChange={onTrainingConfigChange}
             type='text'
-            value={currentTrainingConfig?.['training_default_chance']}
+            value={currentTrainingConfig?.['training_chances']}
           />
         </label>
         <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.chancesHelp')}</p>
