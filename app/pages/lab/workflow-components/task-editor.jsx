@@ -6,11 +6,19 @@ import taskComponents from '../../../classifier/tasks/index.js';
 
 export default function TaskEditor({ pfeLab = false, onDelete, project, selectedTaskKey, workflow }) {
   const task = workflow.tasks[selectedTaskKey];
+  const workflowConfig = workflow?.configuration || {};
 
-  function onChange(taskDescription) {
+  function updateTask(taskDescription) {
     const changes = {
       [`tasks.${selectedTaskKey}`]: taskDescription
     };
+    return workflow.update(changes).save();
+  }
+
+  function updateWorkflowConfig (key, value) {
+    const changes = {
+      [`configuration.${key}`]: value
+    }
     return workflow.update(changes).save();
   }
 
@@ -39,7 +47,7 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
             task={taskWithDefaults}
             taskPrefix={`tasks.${selectedTaskKey}`}
             project={project}
-            onChange={onChange}
+            onChange={updateTask}
           />
         </ShortcutEditor>
       : TaskEditorComponent ?
@@ -48,20 +56,23 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
           task={taskWithDefaults}
           taskPrefix={`tasks.${selectedTaskKey}`}
           project={project}
-          onChange={onChange}
+          onChange={updateTask}
           pfeLab={pfeLab}
         />
       :
         <div>Editor is not available.</div>
       }
+
       <hr />
-      <br />
+      
       <FeedbackSection
         task={task}
-        saveFn={onChange}
+        updateTask={updateTask}
+        workflowConfig={workflowConfig}
+        updateWorkflowConfig={updateWorkflowConfig}
       />
+
       <hr />
-      <br />
 
       <MobileSection
         project={project}

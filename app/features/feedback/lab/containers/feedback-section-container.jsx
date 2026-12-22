@@ -12,6 +12,7 @@ class FeedbackSectionContainer extends Component {
     this.openRuleEditorModal = this.openRuleEditorModal.bind(this);
     this.saveRule = this.saveRule.bind(this);
     this.saveTaskChanges = this.saveTaskChanges.bind(this);
+    this.updateTrainingConfig = this.updateTrainingConfig.bind(this)
   }
 
   deleteRule(ruleId) {
@@ -50,17 +51,66 @@ class FeedbackSectionContainer extends Component {
   saveTaskChanges(task) {
     const editedTask = _.assign({}, task);
     editedTask.feedback.enabled = editedTask.feedback.rules.length > 0;
-    this.props.saveFn(editedTask);
+    this.props.updateTask(editedTask);
+  }
+
+  // Updates the Workflow's configuration with training data.
+  // - Also enforces valid value ranges.
+  // - Also also returns the corrected/cleaned value so the UI can update too.
+  updateTrainingConfig (configName, value = '') {
+    let correctedValue = value
+
+    switch (configName) {
+      case 'training_set_ids':
+        correctedValue = value
+          .split(',')
+          .map(v => parseFloat(v))
+          .filter(v => !isNaN(v))
+        if (correctedValue.length === 0) { correctedValue = undefined }
+        break
+      
+      case 'training_chances':
+        correctedValue = value
+          .split(',')
+          .map(v => parseFloat(v))
+          .filter(v => !isNaN(v))
+        if (correctedValue.length === 0) { correctedValue = undefined }
+        break
+
+      case 'training_default_chance':
+        correctedValue = parseFloat(value)
+        if (isNaN(correctedValue)) {
+          correctedValue = undefined
+        }
+        break
+        
+      default:
+        // Whoops, not a recognised training config name.
+        return null
+    }
+
+    // Save changes to workflow.
+    // Protip: if the correctedValue is undefined, then the config is removed
+    // from workflow.configuration.
+    this.props.updateWorkflowConfig(configName, correctedValue)
+    return correctedValue
   }
 
   render() {
     const rules = _.get(this.props.task, 'feedback.rules', []);
-
+    const trainingConfig = {
+      training_set_ids: this.props.workflowConfig?.training_set_ids,
+      training_chances: this.props.workflowConfig?.training_chances,
+      training_default_chance: this.props.workflowConfig?.training_default_chance,
+    }
+    
     return (
       <FeedbackSection
         deleteRule={this.deleteRule}
         editRule={this.openRuleEditorModal}
         rules={rules}
+        trainingConfig={trainingConfig}
+        updateTrainingConfig={this.updateTrainingConfig}
       />
     );
   }
@@ -73,7 +123,9 @@ FeedbackSectionContainer.propTypes = {
       enabled: PropTypes.bool
     })
   }),
-  saveFn: PropTypes.func
+  updateTask: PropTypes.func,
+  updateWorkflowConfig: PropTypes.func,
+  workflowConfig: PropTypes.object,
 };
 
 export default FeedbackSectionContainer;
