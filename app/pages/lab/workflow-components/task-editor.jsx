@@ -62,16 +62,17 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
       :
         <div>Editor is not available.</div>
       }
+
       <hr />
-      <br />
+      
       <FeedbackSection
         task={task}
         updateTask={updateTask}
         workflowConfig={workflowConfig}
         updateWorkflowConfig={updateWorkflowConfig}
       />
+
       <hr />
-      <br />
 
       <MobileSection
         project={project}
