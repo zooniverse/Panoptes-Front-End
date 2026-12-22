@@ -53,7 +53,7 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
   })
 
   function onTrainingConfigBlur (e) {
-    const configName = e.target.dataset.trainingconfigname
+    const configName = e.target.name
     const configValue = e.target.value
 
     const correctedValue = updateTrainingConfig(configName, configValue)
@@ -66,7 +66,7 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
   }
 
   function onTrainingConfigChange (e) {
-    const configName = e.target.dataset.trainingconfigname
+    const configName = e.target.name
     const configValue = e.target.value
     const updatedConfig = {
       ...currentTrainingConfig,
@@ -123,44 +123,53 @@ function FeedbackSection({ deleteRule, editRule, rules, trainingConfig = {}, upd
        */}
       <div className='feedback-section__training-config'>
         <p>
-          <Translate
-            content="FeedbackSection.trainingConfig.info"
-            component="small"
-          />
+          {counterpart('FeedbackSection.trainingConfig.info')}
         </p>
-        <label>
-          {counterpart('FeedbackSection.trainingConfig.setIds')}:{' '}
-          <input
-            data-trainingconfigname='training_set_ids'
-            onBlur={onTrainingConfigBlur}
-            onChange={onTrainingConfigChange}
-            type='text'
-            value={currentTrainingConfig?.['training_set_ids']}
-          />
-        </label>
-        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.setIdsHelp')}</p>
-        <label>
-          {counterpart('FeedbackSection.trainingConfig.chances')}:{' '}
-          <input
-            data-trainingconfigname='training_chances'
-            onBlur={onTrainingConfigBlur}
-            onChange={onTrainingConfigChange}
-            type='text'
-            value={currentTrainingConfig?.['training_chances']}
-          />
-        </label>
-        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.chancesHelp')}</p>
-        <label>
-          {counterpart('FeedbackSection.trainingConfig.defaultChance')}:{' '}
-          <input
-            data-trainingconfigname='training_default_chance'
-            onBlur={onTrainingConfigBlur}
-            onChange={onTrainingConfigChange}
-            type='text'
-            value={currentTrainingConfig?.['training_default_chance']}
-          />
-        </label>
-        <p style={{ fontSize: 'smaller' }}>{counterpart('FeedbackSection.trainingConfig.defaultChanceHelp')}</p>
+        <div className='feedback-section__training-config__item'>
+          <label>
+            <span>
+              {counterpart('FeedbackSection.trainingConfig.setIds')}:
+            </span>
+            <input
+              name='training_set_ids'
+              onBlur={onTrainingConfigBlur}
+              onChange={onTrainingConfigChange}
+              type='text'
+              value={currentTrainingConfig?.['training_set_ids']}
+            />
+          </label>
+          <p>{counterpart('FeedbackSection.trainingConfig.setIdsHelp')}</p>
+        </div>
+        <div className='feedback-section__training-config__item'>
+          <label>
+            <span>
+              {counterpart('FeedbackSection.trainingConfig.chances')}:
+            </span>
+            <input
+              name='training_chances'
+              onBlur={onTrainingConfigBlur}
+              onChange={onTrainingConfigChange}
+              type='text'
+              value={currentTrainingConfig?.['training_chances']}
+            />
+          </label>
+          <p>{counterpart('FeedbackSection.trainingConfig.chancesHelp')}</p>
+        </div>
+        <div className='feedback-section__training-config__item'>
+          <label>
+            <span>
+              {counterpart('FeedbackSection.trainingConfig.defaultChance')}:
+            </span>
+            <input
+              name='training_default_chance'
+              onBlur={onTrainingConfigBlur}
+              onChange={onTrainingConfigChange}
+              type='text'
+              value={currentTrainingConfig?.['training_default_chance']}
+            />
+          </label>
+          <p>{counterpart('FeedbackSection.trainingConfig.defaultChanceHelp')}</p>
+        </div>
       </div>
     </div>
   );
