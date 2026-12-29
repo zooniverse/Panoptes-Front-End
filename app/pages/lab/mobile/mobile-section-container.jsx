@@ -1,144 +1,25 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import PropTypes from 'prop-types';
-import filter from 'lodash/filter';
-import every from 'lodash/every';
 import reduce from 'lodash/reduce';
 import MobileSection from './mobile-section';
-import ValidationValue, { convertBooleanToValidation } from './mobile-validations';
-
-const VALID_QUESTION_LENGTH = 200;
-const VALID_TASK_TYPES_FOR_MOBILE = ['single', 'multiple', 'drawing'];
-const MARKDOWN_IMAGE = /!\[[^\]]*](:?\([^)]*\)|\[[^\]]*])/g;
-
-function taskQuestionNotTooLong({ task }) {
-  const { question } = task;
-  // TODO: Code to remove markdown images from character count. Change must be made in mobile app checks before addition (see zooniverse/mobile/issues/253).
-  // if (question) {
-  //   const matchArray = question.match(MARKDOWN_IMAGE);
-  //   if (matchArray) {
-  //     matchArray.map((imageLink) => {
-  //       question = question.replace(imageLink, '');
-  //     });
-  //   }
-  // }
-  return convertBooleanToValidation(question ? question.length < VALID_QUESTION_LENGTH : false);
-}
-
-// A drawing task has task.instruction, instead of task.question, as the property edited in the "Main Text" input in the drawing task editor
-function taskInstructionNotTooLong({ task }) {
-  const { instruction } = task;
-  // TODO: Code to remove markdown images from character count. Change must be made in mobile app checks before addition (see zooniverse/mobile/issues/253).
-  // if (instruction) {
-  //   const matchArray = instruction.match(MARKDOWN_IMAGE);
-  //   if (matchArray) {
-  //     matchArray.map((imageLink) => {
-  //       instruction = instruction.replace(imageLink, '');
-  //     });
-  //   }
-  // }
-  return convertBooleanToValidation(instruction ? instruction.length < VALID_QUESTION_LENGTH : false);
-}
-
-function taskFeedbackDisabled({ task }) {
-  return convertBooleanToValidation(!task.feedback || !task.feedback.enabled);
-}
-
-function workflowHasSingleTask({ workflow }) {
-  return convertBooleanToValidation(filter(workflow.tasks, ({ type }) => type !== 'shortcut').length === 1);
-}
-
-function workflowHasNoMoreThanXShortcuts(shortcutsLimit) {
-  return ({ task, workflow }) => {
-    const shortcut = workflow.tasks[task.unlinkedTask];
-    return convertBooleanToValidation((shortcut) ? shortcut.answers.length <= shortcutsLimit : true);
-  };
-}
-
-function workflowDoesNotUseGroupedSubjectSelection({ workflow }) {
-  return convertBooleanToValidation(!workflow.grouped);
-}
-
-function workflowQuestionHasOneOrLessImages({ task }) {
-  let validation = convertBooleanToValidation(false);
-  if (task.question) {
-    const matchArray = task.question.match(MARKDOWN_IMAGE);
-    validation = convertBooleanToValidation(matchArray ? matchArray.length < 2 : true, true);
-  }
-
-  return validation;
-}
-
-function workflowInstructionHasOneOrLessImages({ task }) {
-  let validation = convertBooleanToValidation(false);
-  if (task.instruction) {
-    const matchArray = task.instruction.match(MARKDOWN_IMAGE);
-    validation = convertBooleanToValidation(matchArray ? matchArray.length < 2 : true, true);
-  }
-
-  return validation;
-}
-
-function drawingToolTypeIsValid({ task }) {
-  let validationBool = false;
-  if (task.tools[0]) {
-    validationBool = task.tools[0].type === 'rectangle';
-  }
-  return convertBooleanToValidation(validationBool);
-}
-
-function drawingTaskHasOneTool({ task }) {
-  return convertBooleanToValidation(task.tools.length === 1);
-}
-
-function drawingTaskHasNoSubtasks({ task }) {
-  const toolHasSubtasks = task.tools.reduce((hasSubtasks, tool) => {
-    return hasSubtasks || tool.details.length > 0;
-  }, false);
-
-  return convertBooleanToValidation(!toolHasSubtasks);
-}
-
-const validatorFns = {
-  single: {
-    taskQuestionNotTooLong,
-    workflowHasSingleTask,
-    workflowNotTooManyShortcuts: workflowHasNoMoreThanXShortcuts(2),
-    workflowDoesNotUseGroupedSubjectSelection,
-    workflowQuestionHasOneOrLessImages
-  },
-  multiple: {
-    taskQuestionNotTooLong,
-    workflowHasSingleTask,
-    workflowNotTooManyShortcuts: workflowHasNoMoreThanXShortcuts(2),
-    workflowDoesNotUseGroupedSubjectSelection,
-    workflowQuestionHasOneOrLessImages
-  },
-  drawing: {
-    taskInstructionNotTooLong,
-    taskFeedbackDisabled,
-    workflowHasSingleTask,
-    drawingToolTypeIsValid,
-    drawingTaskHasOneTool,
-    drawingTaskHasNoSubtasks,
-    workflowDoesNotContainShortcuts: workflowHasNoMoreThanXShortcuts(0),
-    workflowDoesNotUseGroupedSubjectSelection,
-    workflowInstructionHasOneOrLessImages
-  }
-};
+import { checkWorkflowOverview, taskValidatorFunctions, ValidationValue, VALID_TASK_TYPES_FOR_MOBILE } from './mobile-validations';
 
 class MobileSectionContainer extends Component {
   constructor(props) {
     super(props);
-    this.renderMobileSection = this.renderMobileSection.bind(this);
     this.toggleChecked = this.toggleChecked.bind(this);
     this.toggleMobileFriendlyStatus = this.toggleMobileFriendlyStatus.bind(this);
     this.validate = this.validate.bind(this);
     this.state = {
-      enabled: false,
-      validations: reduce(validatorFns[props.task.type], (valObj, fn, key) => {
+      isMobileFriendly: false,
+      currentTaskValidations:  reduce(taskValidatorFunctions[props.task.type], (valObj, fn, key) => {
         valObj[key] = false;
         return valObj;
-      }, {})
+      }, {}),
+      workflowOverview: checkWorkflowOverview({
+        workflow: props.workflow,
+        project: props.project
+      }),
     };
   }
 
@@ -151,20 +32,19 @@ class MobileSectionContainer extends Component {
   }
 
   render() {
-    const isValidTaskType = VALID_TASK_TYPES_FOR_MOBILE.includes(this.props.task.type);
-    return (isValidTaskType)
-      ? this.renderMobileSection()
-      : null;
-  }
-
-  renderMobileSection() {
     const checked = this.props.workflow.mobile_friendly || false;
+    const isValidTaskType = VALID_TASK_TYPES_FOR_MOBILE.includes(this.props.task.type);
+
     return (
       <MobileSection
         checked={checked}
-        enabled={this.state.enabled}
+        currentTaskValidations={this.state.currentTaskValidations}
+        isCurrentTaskMobileFriendly={isValidTaskType}
+        isWorkflowMobileFriendly={this.state.isMobileFriendly}
+        task={this.props.task}
+        taskKey={this.props.taskKey}
         toggleChecked={this.toggleChecked}
-        validations={this.state.validations}
+        workflowOverview={this.state.workflowOverview}
       />
     );
   }
@@ -204,19 +84,30 @@ class MobileSectionContainer extends Component {
 
   validate(props) {
     const validatorArgs = { task: props.task, workflow: props.workflow, project: props.project };
-    const validations = reduce(validatorFns[props.task.type], (validationObj, fn, key) => {
+    const currentTaskValidations = reduce(taskValidatorFunctions[props.task.type], (validationObj, fn, key) => {
       validationObj[key] = fn.call(this, validatorArgs);
       return validationObj;
     }, {});
 
-    const enabled = every(validations, validation => validation !== ValidationValue.fail);
+    const workflowOverview = checkWorkflowOverview({
+      workflow: props.workflow,
+      project: props.project
+    })
+
+    // Is this workflow as a whole mobile friendly?
+    // The overallStatus checks if either workflowStatus or taskStatus has failed or has a warning.
+    const isMobileFriendly = workflowOverview.overallStatus !== 'fail'
 
     this.setState({
-      enabled,
-      validations
+      isMobileFriendly,
+      currentTaskValidations,
+      workflowOverview,
     });
 
-    if (!enabled && this.props.workflow.mobile_friendly) {
+    // Safety: if workflow has already been marked as mobile-friendly, BUT the
+    // most recent checks say "actually, naaahhh", then revert the
+    // mobile-friendly state of the workflow.
+    if (!isMobileFriendly && this.props.workflow.mobile_friendly) {
       this.toggleChecked();
     }
   }
@@ -231,6 +122,7 @@ MobileSectionContainer.propTypes = {
     type: PropTypes.string,
     unlinkedTask: PropTypes.string
   }),
+  taskKey: PropTypes.string,
   workflow: PropTypes.shape({
     configuration: PropTypes.object,
     mobile_friendly: PropTypes.bool,

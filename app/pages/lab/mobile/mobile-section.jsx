@@ -1,37 +1,43 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import counterpart from 'counterpart';
 import Translate from 'react-translate-component';
 import map from 'lodash/map';
 import PropTypes from 'prop-types';
-import ValidationValue from './mobile-validations';
+import { ValidationValue, TASK_INFO_STRINGS, TASK_VALIDATION_STRINGS, WORKFLOW_VALIDATION_STRINGS } from './mobile-validations';
+import { Markdown } from 'markdownz'
 
 counterpart.registerTranslations('en', {
   mobileSection: {
     title: 'Mobile App',
     download: {
-      disclaimer: 'Please note that projects that are not launch approved will only show in the preview section of the app.',
-      help: 'If you haven\'t yet, be sure to download the Zooniverse Mobile App on Android or iPhone!',
-      iphone: 'Zooniverse for iPhone',
+      disclaimer: 'The mobile app primarily supports launch approved projects. Non-launch approved projects that are marked as mobile friendly and are in development mode (not live) will appear in the Preview section of the app for logged-in project owners and collaborators.',
+      help: 'For more information about the mobile app, please see [this Help page](https://help.zooniverse.org/next-steps/mobile). The Zooniverse mobile app is available for iOS and Android.',
+      iphone: 'Zooniverse for iOS',
       android: 'Zooniverse for Android'
     },
-    validations: {
-      workflowHasSingleTask: 'Has one Task',
-      taskQuestionNotTooLong: 'Question has less than 200 characters',
-      taskInstructionNotTooLong: 'Instruction has less than 200 characters',
-      workflowNotTooManyShortcuts: 'Has less than three shortcuts',
-      workflowDoesNotContainShortcuts: 'Has no shortcuts',
-      workflowDoesNotUseGroupedSubjectSelection: 'Does not use grouped subject selection',
-      taskFeedbackDisabled: 'Cannot provide feedback',
-      workflowQuestionHasOneOrLessImages: 'Task question has no more than one image',
-      workflowInstructionHasOneOrLessImages: 'Task instruction has no more than one image',
-      drawingToolTypeIsValid: 'Drawing tool must be a rectangle tool',
-      drawingTaskHasOneTool: 'Drawing task must have only 1 tool',
-      drawingTaskHasNoSubtasks: 'Drawing tool must not have any subtasks'
-    },
-    projectEligible: 'Check this box if you think your question fits in this way.  If you have a Yes/No two choice question, we recommend Yes as the first option listed so that it appears on the right.',
-    projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. The following are the requirements for the swipe workflow.',
+    projectEligible: 'Check this box to enable your workflow on mobile.',
+    projectIneligible: 'Sorry, but the mobile app will not currently work for this workflow. See the requirements and their status below.',
+    workflowOverview: 'Here\'s the status of the **overall workflow**:',
+    taskOverview: 'Here\'s the status of the **current task**:',
+    taskIsInvalid: 'Sorry, but the current task type isn\'t supported on the mobile app.',
     imageWarning: 'It appears that you have more than one image in your task question or drawing instruction. While this is allowed for mobile, we will only show the first image.',
     mobileHelp: 'Mobile app:  Check this box if you would like this workflow available in the mobile app',
+    validationInfo: {
+      workflowOverviewTaskStatusGood: 'All tasks in this workflow are OK.',
+      workflowOverviewTaskStatusBad: 'Some tasks in this workflow have issues:',
+      currentTaskHasIssues: 'the current task has issues. See below for details.',
+      anotherTaskHasIssues: 'examine this task for details.',
+      invalidType: 'this task type isn\'t supported on the mobile app.'
+    },
+    workflowValidations: {
+      ...WORKFLOW_VALIDATION_STRINGS,  // Strings for overall workflow validations are listed in mobile-validations.js
+    },
+    taskInfo: {
+      ...TASK_INFO_STRINGS,  // Additional information for tasks are listed in mobile-validations.js 
+    },
+    taskValidations: {
+      ...TASK_VALIDATION_STRINGS,  // Strings for individual task validations are listed in mobile-validations.js
+    },
   }
 });
 
@@ -66,6 +72,14 @@ const iconColorFromValidation = (validation) => {
   }
 };
 
+function ValidationIcon ({ value: validationValue }) {
+  const icon = iconFromValidation(validationValue);
+  const color = iconColorFromValidation(validationValue);
+  return (
+    <i className={`fa ${icon}`} style={{ color }} aria-hidden="true" />
+  )
+}
+
 const renderLink = (link, key) => {
   return (
     <li key={link}>
@@ -82,28 +96,36 @@ const renderLink = (link, key) => {
   );
 };
 
-const renderValidation = (validationValue, validationCheckName) => {
-  const icon = iconFromValidation(validationValue);
-  const color = iconColorFromValidation(validationValue);
+const renderValidation = (validationValue, validationCheckName, category = 'taskValidations') => {
   return (
     <li key={validationCheckName}>
-      <Translate content={`mobileSection.validations.${validationCheckName}`} component="small" />
-      <i className={`fa ${icon}`} style={{ color }} aria-hidden="true" />
+      <ValidationIcon value={validationValue} />
+      <Translate content={`mobileSection.${category}.${validationCheckName}`} component="small" />
     </li>
   );
 };
 
 class MobileSection extends Component {
 
-  render() {
-    const warningView = (
-      <p>
-        <i className={'fa fa-exclamation-triangle'} style={{ color: '#FFCC00', paddingRight: 5 }} aria-hidden="true" />
-        <Translate content={'mobileSection.imageWarning'} component="small" />
-      </p>
-    );
+  constructor (props) {
+    super(props)
+    this.renderControlsForValidTask = this.renderControlsForValidTask.bind(this)
+    this.renderControlsForInvalidTask = this.renderControlsForInvalidTask.bind(this)
+  }
 
-    const helpTextKey = (this.props.enabled) ? 'projectEligible' : 'projectIneligible';
+  render () {
+
+    const {
+      checked,
+      isCurrentTaskMobileFriendly,
+      isWorkflowMobileFriendly,
+      taskKey,
+      toggleChecked,
+      workflowOverview,
+    } = this.props
+
+    const helpTextKey = (isWorkflowMobileFriendly) ? 'projectEligible' : 'projectIneligible';
+
     return (
       <section>
         <Translate content="mobileSection.title" component="span" className="form-label" />
@@ -114,15 +136,15 @@ class MobileSection extends Component {
           <div className="workflow-mobile-form-left-panel">
 
             <label
-              className="pill-button"
+              className={`pill-button ${!isWorkflowMobileFriendly ? 'disabled' : ''} ${checked ? 'checked' : ''}`}
               htmlFor="mobile_friendly"
             >
               <input
                 id="mobile_friendly"
                 type="checkbox"
-                disabled={!this.props.enabled}
-                onChange={this.props.toggleChecked}
-                checked={this.props.checked}
+                disabled={!isWorkflowMobileFriendly}
+                onChange={toggleChecked}
+                checked={checked}
               />
               {' '}
               Enable on mobile app
@@ -132,29 +154,49 @@ class MobileSection extends Component {
               <Translate content={`mobileSection.${helpTextKey}`} component="small" />
             </p>
 
-            {
-              this.props.validations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
-            }
-
-            {
-              this.props.validations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
-            }
+            <Markdown className='small'>
+              {counterpart('mobileSection.workflowOverview')}
+            </Markdown>
 
             <ul>
-              {map(this.props.validations, renderValidation)}
+              {Object.entries(workflowOverview?.workflowValidations || {}).map(([validationName, validationValue]) =>
+                renderValidation(validationValue, validationName, 'workflowValidations')
+              )}
+              {workflowOverview.tasksStatus !== 'fail' ? (
+                <li>
+                  <ValidationIcon value='pass' />
+                  <Translate content={'mobileSection.validationInfo.workflowOverviewTaskStatusGood'} component='small' />
+                </li>
+              ) : (<>
+                <li>
+                  <ValidationIcon value='fail' />
+                  <Translate content={'mobileSection.validationInfo.workflowOverviewTaskStatusBad'} component='small' />
+                </li>
+                {workflowOverview?.tasksValidations
+                  ?.filter(tv => tv.status === 'fail')
+                  ?.map(tv => (
+                  <li key={tv.taskKey}>
+                    <ValidationIcon value={tv.status} />
+                    <small>
+                      {tv.taskKey}: {' '}
+                      {tv.taskKey === taskKey ? (
+                        counterpart('mobileSection.validationInfo.currentTaskHasIssues')
+                      ) : (
+                        tv.message
+                        ? counterpart(`mobileSection.validationInfo.${tv.message}`)
+                        : counterpart('mobileSection.validationInfo.anotherTaskHasIssues')
+                      )}
+                    </small>
+                  </li>
+                ))}
+              </>)}
             </ul>
 
-            <p className="form-help">
-              <Translate content="mobileSection.download.disclaimer" component="small" />
-            </p>
-
-            <p className="form-help">
-              <Translate content="mobileSection.download.help" component="small" />
-            </p>
-
-            <ul>
-              {map(APP_STORE_LINKS, renderLink)}
-            </ul>
+            {isCurrentTaskMobileFriendly
+              ? this.renderControlsForValidTask()
+              : this.renderControlsForInvalidTask()
+            }
+            
           </div>
 
           <div className="workflow-mobile-form-right-panel">
@@ -166,15 +208,74 @@ class MobileSection extends Component {
       </section>
     );
   }
+
+  renderControlsForValidTask () {
+    const { currentTaskValidations, task, taskKey } = this.props
+
+    const warningView = (
+      <p>
+        <i className={'fa fa-exclamation-triangle'} style={{ color: '#FFCC00', paddingRight: 5 }} aria-hidden="true" />
+        <Translate content={'mobileSection.imageWarning'} component="small" />
+      </p>
+    );
+
+    return (<>
+      <Markdown className='small'>
+        {counterpart('mobileSection.taskOverview')}
+      </Markdown>
+      <ul>
+        {Object.entries(currentTaskValidations || {}).map(([validationName, validationValue]) =>
+          renderValidation(validationValue, validationName, 'taskValidations')
+        )}
+      </ul>
+
+      {TASK_INFO_STRINGS[task?.type] && (
+        <Markdown className='small'>
+          {counterpart(`mobileSection.taskInfo.${task?.type}`)}
+        </Markdown>
+      )}
+
+      <p className="form-help">
+        <Translate content="mobileSection.download.disclaimer" component="small" />
+      </p>
+
+      <Markdown className='small'>
+        {counterpart('mobileSection.download.help')}
+      </Markdown>
+
+      <ul>
+        {map(APP_STORE_LINKS, renderLink)}
+      </ul>
+
+      {
+        currentTaskValidations.workflowQuestionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+      }
+
+      {
+        currentTaskValidations.workflowInstructionHasOneOrLessImages === ValidationValue.warning ? warningView : null
+      }
+    </>)
+  }
+
+  renderControlsForInvalidTask () {
+    return (<>
+      <p><ValidationIcon value='fail' /> <Translate content={`mobileSection.taskIsInvalid`} component='small' /></p>
+    </>)
+  }
 }
 
 MobileSection.propTypes = {
-  validations: PropTypes.shape({
+  checked: PropTypes.bool,
+  currentTaskType: PropTypes.string,
+  currentTaskValidations: PropTypes.shape({
     workflowQuestionHasOneOrLessImages: PropTypes.string
   }),
-  enabled: PropTypes.bool,
+  isCurrentTaskMobileFriendly: PropTypes.bool,
+  isWorkflowMobileFriendly: PropTypes.bool,
+  task: PropTypes.object,
+  taskKey: PropTypes.string,
   toggleChecked: PropTypes.func,
-  checked: PropTypes.bool
+  workflowOverview: PropTypes.object,
 };
 
 export default MobileSection;

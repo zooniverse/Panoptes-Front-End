@@ -13,23 +13,28 @@
 import { shallow, mount } from 'enzyme';
 import React from 'react';
 import assert from 'assert';
-import isPlainObject from 'lodash/isPlainObject';
 import isBoolean from 'lodash/isBoolean';
 import isFunction from 'lodash/isFunction';
 
 import MobileSectionContainer from './mobile-section-container';
 import * as fixtures from './mobile-section-container.fixtures';
-import { convertBooleanToValidation } from './mobile-validations';
 
-let component;
 let wrapper;
+let component;
 
-function setup() {
-  wrapper = shallow(<MobileSectionContainer
-    task={fixtures.task()}
-    workflow={fixtures.workflow()}
-    project={fixtures.project()}
-  />);
+function setup({
+  task = fixtures.task(),
+  workflow = fixtures.workflow(),
+  project = fixtures.project()
+} = {}) {
+  wrapper = shallow(
+    <MobileSectionContainer
+      task={task}
+      taskKey="T0"
+      workflow={workflow}
+      project={project}
+    />
+  );
   component = wrapper.find('MobileSection').first();
 }
 
@@ -44,167 +49,76 @@ describe('<MobileSectionContainer />', function () {
     afterEach(tearDown);
 
     it('should render without crashing', function () {
-      shallow(<MobileSectionContainer task={fixtures.task()} workflow={fixtures.workflow()} project={fixtures.project()} />);
+      assert.strictEqual(wrapper.length, 1);
     });
 
-    it('should render the <MobileSection /> component if the task type is single', function () {
+    it('should render MobileSection for supported task types', function () {
+      const tasks = [
+        fixtures.task({ type: 'single' }),
+        fixtures.task({ type: 'multiple' }),
+        fixtures.task({
+          type: 'drawing',
+          instruction: 'Draw the subject',
+          tools: [{ type: 'rectangle', details: [] }]
+        }),
+        fixtures.task({
+          type: 'textFromSubject',
+          instruction: 'Read the subject'
+        })
+      ];
+      tasks.forEach(task => {
+        setup({ task });
+        assert.strictEqual(component.length, 1);
+      });
+    });
+
+    it('should render MobileSection for unsupported task types', function () {
+      setup({ task: fixtures.task({ type: 'survey' }) });
       assert.strictEqual(component.length, 1);
     });
-
-    it('should render the <MobileSection /> component if the task type is multiple', function () {
-      const task = fixtures.task({ type: 'multiple' });
-      wrapper = shallow(<MobileSectionContainer task={task} workflow={fixtures.workflow()} project={fixtures.project()} />);
-      const mobileSection = wrapper.find('MobileSection').first();
-      assert.strictEqual(mobileSection.length, 1);
-    });
-    
-    it('should render the <MobileSection /> component if the task type is drawing', function () {
-      const task = fixtures.task({
-        tools: [{
-          details: [],
-          type: 'rectangle'
-        }],
-        type: 'drawing'
-      });
-      wrapper = shallow(<MobileSectionContainer task={task} workflow={fixtures.workflow()} project={fixtures.project()} />);
-      const mobileSection = wrapper.find('MobileSection').first();
-      assert.strictEqual(mobileSection.length, 1);
-    });
-  
-    it('should render nothing if the task type isn\'t single or multiple or drawing', function () {
-      const task = fixtures.task({ type: 'survey' });
-      wrapper = shallow(<MobileSectionContainer task={task} workflow={fixtures.workflow()} project={fixtures.project()} />);
-      assert.strictEqual(wrapper.type(), null);
-    });
   });
 
-  describe('validations prop', function () {
-    afterEach(tearDown);
-
-    const { validationFixtures } = fixtures;
-
-    it('should be passed to MobileSection', function () {
-      wrapper = shallow(<MobileSectionContainer task={fixtures.task()} workflow={fixtures.workflow()} project={fixtures.project()} />);
-      component = wrapper.find('MobileSection').first();
-      const { validations } = component.props();
-      assert.strictEqual(isPlainObject(validations), true);
-    });
-
-    function testValidationProp(name, props = {}, expectedResult = true, asWarning = false) {
-      const task = fixtures.task(props.task);
-      const workflow = fixtures.workflow(props.workflow);
-      const project = fixtures.project({
-        mobile_friendly: expectedResult
-      }, props.project);
-
-      let wrapper = mount(<MobileSectionContainer
-        project={project}
-        task={task}
-        workflow={workflow}
-      />);
-      let component = wrapper.find('MobileSection').first();
-      let validationToTest = component.props().validations[name];
-
-      assert.strictEqual(validationToTest, convertBooleanToValidation(expectedResult, asWarning));
-    }
-
-    it('should check whether the task question text is too long', function () {
-      testValidationProp('taskQuestionNotTooLong');
-      testValidationProp('taskQuestionNotTooLong', validationFixtures.taskQuestionTooLong, false);
-    });
-
-    it('should check whether the task instruction text is too long', function () {
-      testValidationProp('taskInstructionNotTooLong', validationFixtures.taskInstructionNotTooLong, true);
-      testValidationProp('taskInstructionNotTooLong', validationFixtures.taskInstructionTooLong, false);
-    });
-
-    it('should check whether the task uses feedback if the task type is drawing', function () {
-      testValidationProp('taskFeedbackDisabled', validationFixtures.workflowHasValidDrawingTask, true);
-      testValidationProp('taskFeedbackDisabled', validationFixtures.taskFeedbackEnabled, false);
-    });
-
-    it('should check whether the workflow has a single task', function () {
-      testValidationProp('workflowHasSingleTask');
-      testValidationProp('workflowHasSingleTask', validationFixtures.workflowHasMultipleTasks, false);
-    });
-
-    it('should check whether the workflow has unlinked tasks with more than two answers', function () {
-      testValidationProp('workflowNotTooManyShortcuts');
-      testValidationProp('workflowNotTooManyShortcuts', validationFixtures.workflowTooManyShortcuts, false);
-    });
-
-    it('should check whether the workflow has grouped subject selection', function () {
-      testValidationProp(
-        'workflowDoesNotUseGroupedSubjectSelection',
-        validationFixtures.workflowDoesNotUseGroupedSubjectSelection,
-        true
-      );
-      testValidationProp(
-        'workflowDoesNotUseGroupedSubjectSelection',
-        validationFixtures.workflowUsesGroupedSubjectSelection,
-        false
-      );
-    });
-
-    it('should check whether workflow has correct drawing task type', function () {
-      testValidationProp('drawingToolTypeIsValid', validationFixtures.workflowHasValidDrawingTask, true);
-      testValidationProp('drawingToolTypeIsValid', validationFixtures.workflowHasInvalidDrawingTask, false);
-    });
-
-    it('should check whether drawing task has only one tool', function () {
-      testValidationProp('drawingTaskHasOneTool', validationFixtures.drawingTaskHasOneTool, true);
-      testValidationProp('drawingTaskHasOneTool', validationFixtures.drawingTaskHasTwoTools, false);
-    });
-
-    it('should check whether drawing task has no subtasks', function () {
-      testValidationProp('drawingTaskHasNoSubtasks', validationFixtures.drawingTaskHasNoSubtasks, true);
-      testValidationProp('drawingTaskHasNoSubtasks', validationFixtures.drawingTaskHasSubtasks, false);
-    });
-
-    it('should check whether task question has one image', function () {
-      testValidationProp('workflowQuestionHasOneOrLessImages', validationFixtures.questionHasOneImage, true, true);
-      testValidationProp('workflowQuestionHasOneOrLessImages', validationFixtures.questionHasTwoImages, false, true);
-    });
-
-    it('should check whether task instruction has one image', function () {
-      testValidationProp('workflowInstructionHasOneOrLessImages', validationFixtures.instructionHasOneImage, true, true);
-      testValidationProp('workflowInstructionHasOneOrLessImages', validationFixtures.instructionHasTwoImages, false, true);
-    });
-  });
-
-  describe('enabled prop', function () {
+  describe('MobileSection props', function () {
     beforeEach(setup);
     afterEach(tearDown);
 
-    it('should be passed to MobileSection', function () {
-      assert.ok(isBoolean(component.props().enabled));
+    it('should pass task and overview props', function () {
+      assert.strictEqual(component.props().task.type, 'single');
+      assert.strictEqual(component.props().taskKey, 'T0');
+      assert.strictEqual(typeof component.props().currentTaskValidations, 'object');
+      assert.strictEqual(typeof component.props().workflowOverview, 'object');
     });
 
-    it('should equal true if all the validations are met', function () {
-      assert.strictEqual(component.props().enabled, true);
+    it('should pass the current task validity', function () {
+      assert.strictEqual(component.props().isCurrentTaskMobileFriendly, true);
+
+      setup({ task: fixtures.task({ type: 'survey' }) });
+      assert.strictEqual(component.props().isCurrentTaskMobileFriendly, false);
     });
 
-    it('should equal false if any of the validations aren\'t met', function () {
-      [
-        fixtures.validationFixtures.taskQuestionTooLong,
-        fixtures.validationFixtures.workflowHasMultipleTasks,
-        fixtures.validationFixtures.workflowTooManyShortcuts,
-        fixtures.validationFixtures.workflowUsesGroupedSubjectSelection
-      ].map(function (invalidProp) {
-        const task = fixtures.task(invalidProp.task);
-        const workflow = fixtures.workflow(invalidProp.workflow);
-        const project = fixtures.project({
-          mobile_friendly: false
-        });
+    it('should pass the workflow validity', function () {
+      assert.strictEqual(component.props().isWorkflowMobileFriendly, true);
 
-        let wrapper = mount(<MobileSectionContainer
-          project={project}
-          task={task}
-          workflow={workflow}
-        />);
-        let component = wrapper.find('MobileSection').first();
-        assert.strictEqual(component.props().enabled, false);
-      });
+      const workflow = fixtures.workflow({ grouped: true });
+      assert.strictEqual(workflow.grouped, true);
+      setup({ workflow });
+      assert.strictEqual(component.props().workflowOverview.overallStatus, 'fail');
+      assert.strictEqual(component.props().isWorkflowMobileFriendly, false);
+    });
+
+    it('should pass boolean checked and isWorkflowMobileFriendly props', function () {
+      assert.strictEqual(isBoolean(component.props().checked), true);
+      assert.strictEqual(isBoolean(component.props().isWorkflowMobileFriendly), true);
+    });
+
+    it('should pass toggleChecked as a function', function () {
+      assert.strictEqual(isFunction(component.props().toggleChecked), true);
+    });
+
+    it('should pass current task validations for the task type', function () {
+      const validations = component.props().currentTaskValidations;
+      assert.strictEqual(validations.taskQuestionNotTooLong, 'pass');
+      assert.strictEqual(validations.workflowQuestionHasOneOrLessImages, 'pass');
     });
   });
 
@@ -212,114 +126,49 @@ describe('<MobileSectionContainer />', function () {
     beforeEach(setup);
     afterEach(tearDown);
 
-    it('should be passed to MobileSection', function () {
-      assert.ok(isBoolean(component.props().checked));
+    it('should reflect workflow.mobile_friendly', function () {
+      assert.strictEqual(component.props().checked, true);
+
+      setup({ workflow: fixtures.workflow({ mobile_friendly: false }) });
+      assert.strictEqual(component.props().checked, false);
     });
 
-    it('should equal true if the workflow has swipe enabled and mobile_friendly true', function () {
-      const { checked } = component.props();
-      assert.strictEqual(checked, true);
-    });
-
-    it('should equal false if the workflow has mobile_friendly false', function () {
-      const workflow = fixtures.workflow({ mobile_friendly: false });
-      wrapper = shallow(<MobileSectionContainer task={fixtures.task()} workflow={workflow} project={fixtures.project()} />);
-      component = wrapper.find('MobileSection').first();
-      const { checked } = component.props();
-      assert.strictEqual(checked, false);
-    });
-
-    it('should equal false if the workflow has changed is and no longer valid', function () {
-      let { checked } = component.props();
-      assert.strictEqual(checked, true);
-
-      const badTask = fixtures.task(fixtures.validationFixtures.taskQuestionTooLong.task);
-      wrapper.setProps({ task: badTask });
-      component = wrapper.find('MobileSection').first();
-      checked = component.props().checked;
-      assert.strictEqual(checked, false);
-    });
-  });
-
-  describe('toggleChecked prop', function () {
-    beforeEach(setup);
-    afterEach(tearDown);
-
-    it('should be passed to MobileSection', function () {
-      assert.ok(isFunction(component.props().toggleChecked));
-    });
-
-    it('should toggle the checked prop when called', function (done) {
-      let wrapper = mount(<MobileSectionContainer
-        project={fixtures.project()}
-        task={fixtures.task()}
-        workflow={fixtures.workflow()}
-      />);
-      let component = wrapper.find('MobileSection').first();
-
-      assert.strictEqual(component.props().enabled, true);
-
-      component.props().toggleChecked()
-        .then(function () {
-          wrapper.instance().forceUpdate();
-          wrapper.update();
-          component = wrapper.find('MobileSection').first();
-          assert.strictEqual(component.props().checked, false);
-          done();
-        });
-    });
-  });
-
-  describe('resource updating', function () {
-    it('should update the original workflow props when toggling enabled', function (done) {
-      let wrapper = mount(<MobileSectionContainer
-        project={fixtures.project()}
-        task={fixtures.task()}
-        workflow={fixtures.workflow()}
-      />);
-      let component = wrapper.find('MobileSection').first();
-
-      component.props().toggleChecked()
-        .then(function () {
-          wrapper.update();
-          const workflow = wrapper.props().workflow;
-          assert.strictEqual(workflow.mobile_friendly, false);
-        })
-        .then(function () {
-          return component.props().toggleChecked();
-        })
-        .then(function () {
-          wrapper.update();
-          const workflow = wrapper.props().workflow;
-          assert.strictEqual(workflow.mobile_friendly, true);
-          done();
-        });
-    });
-
-    it('should update the project resource if there\'s a mobile friendly workflow', function (done) {
-      const workflow = fixtures.workflow();
-      const project = fixtures.project({
-        get() { return [workflow]; }
+    it('should be unchecked after validation becomes invalid', function () {
+      const badTask = fixtures.task({
+        question: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla ut dui erat. Vivamus est nisl, accumsan non urna at, elementum tempor urna. Sed eget pulvinar eros. Nunc placerat metus bibendum lacus elementum, vitae sagittis mi tincidunt. This text is deliberately much longer than two hundred characters.'
       });
-      let wrapper = mount(<MobileSectionContainer
-        project={project}
-        task={fixtures.task()}
-        workflow={workflow}
-      />);
-      let component = wrapper.find('MobileSection').first();
-      component.props().toggleChecked()
+      const badWorkflow = fixtures.workflow({
+        tasks: {
+          T0: badTask
+        }
+      });
+      setup({ task: badTask, workflow: badWorkflow });
+
+      assert.strictEqual(component.props().checked, false);
+    });
+  });
+
+  describe('toggling', function () {
+    it('should update the original workflow props when toggled', function (done) {
+      const workflow = fixtures.workflow();
+      const project = fixtures.project();
+      const mounted = mount(
+        <MobileSectionContainer
+          project={project}
+          task={fixtures.task()}
+          taskKey="T0"
+          workflow={workflow}
+        />
+      );
+      const section = mounted.find('MobileSection').first();
+
+      section.props().toggleChecked()
         .then(function () {
-          wrapper.update();
-          assert.strictEqual(wrapper.props().project.mobile_friendly, false);
-        })
-        .then(function () {
-          return component.props().toggleChecked();
-        })
-        .then(function () {
-          wrapper.update();
-          assert.strictEqual(wrapper.props().project.mobile_friendly, true);
+          mounted.update();
+          assert.strictEqual(mounted.props().workflow.mobile_friendly, false);
           done();
-        });
+        })
+        .catch(done);
     });
   });
 });

@@ -51,6 +51,8 @@ function workflow(extraData = {}) {
     mobile_friendly: true,
     tasks: {
       T0: {
+        type: 'single',
+        question: 'What is it?',
         answers: [
           { label: 'Yes' },
           { label: 'No' }

@@ -67,7 +67,11 @@ export default function TaskEditor({ pfeLab = false, onDelete, project, selected
         project={project}
         workflow={workflow}
         task={task}
+        taskKey={selectedTaskKey}
       />
+
+      <hr/>
+      <br/>
 
       <AutoSave resource={workflow}>
         <button type="button" className="minor-button" onClick={handleTaskDelete}>
