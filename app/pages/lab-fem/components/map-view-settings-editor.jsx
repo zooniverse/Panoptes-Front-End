@@ -15,12 +15,17 @@ const CONTROLS = [
   { key: 'units', label: 'Unit choice' },
   { key: 'coordinateSearch', label: 'Coordinate search' }
 ];
+const PANEL_LABELS = [
+  { key: 'map', label: 'Panel label 1', placeholder: 'Map' },
+  { key: 'image', label: 'Panel label 2', placeholder: 'Image' }
+];
 
 export default function MapViewSettingsEditor({ workflow = null }) {
   const handleChange = handleInputChange.bind(workflow);
   const config = workflow.configuration?.subject_viewer_config ?? {};
   const view = config.view ?? {};
   const controls = config.controls ?? {};
+  const panelLabels = config.panel_labels ?? {};
   const [box, setBox] = useState(() => EDGES.map((edge, index) => String(view.bbox?.[index] ?? '')));
 
   // A blank number field saves null, so the classifier falls back to its default.
@@ -28,6 +33,11 @@ export default function MapViewSettingsEditor({ workflow = null }) {
     const { name, value } = e.target;
     const number = value === '' ? null : Number(value);
     workflow.update({ [name]: Number.isFinite(number) ? number : null });
+  }
+
+  function handleTextChange(e) {
+    const { name, value } = e.target;
+    workflow.update({ [name]: value === '' ? null : value });
   }
 
   // The box is saved whole: all four edges, or none.
@@ -151,6 +161,26 @@ export default function MapViewSettingsEditor({ workflow = null }) {
             </label>
           </div>
         ))}
+      </AutoSave>
+      <hr />
+      <span className="form-label">Panel labels</span>
+      <br />
+      <small className="form-help">Name the two panels volunteers see when a subject shows an image beside the map. A field left blank keeps the default shown in it.</small>
+      <AutoSave resource={workflow}>
+        <div className="workflow-map-view-fields">
+          {PANEL_LABELS.map(({ key, label, placeholder }) => (
+            <label key={key}>
+              {label}{' '}
+              <input
+                type="text"
+                placeholder={placeholder}
+                name={`${CONFIG}.panel_labels.${key}`}
+                value={panelLabels[key] ?? ''}
+                onChange={handleTextChange}
+              />
+            </label>
+          ))}
+        </div>
       </AutoSave>
     </div>
   );

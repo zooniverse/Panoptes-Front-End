@@ -152,3 +152,32 @@ describe('MapViewSettingsEditor: controls', function () {
     sinon.assert.calledWith(workflow.update, { [`${CONFIG}.controls.coordinateSearch`]: false });
   });
 });
+
+describe('MapViewSettingsEditor: panel labels', function () {
+  [['map', 'Map'], ['image', 'Image']].forEach(function ([key, placeholder]) {
+    it(`has a text field for panel_labels.${key}, blank with the default "${placeholder}" shown in it`, function () {
+      const { wrapper } = mountWithConfig({});
+      assert.equal(field(wrapper, `panel_labels.${key}`).prop('type'), 'text');
+      assert.equal(field(wrapper, `panel_labels.${key}`).prop('value'), '');
+      assert.equal(field(wrapper, `panel_labels.${key}`).prop('placeholder'), placeholder);
+    });
+  });
+
+  it('shows the names the workflow sets', function () {
+    const { wrapper } = mountWithConfig({ panel_labels: { map: 'Satellite map', image: 'Air photo' } });
+    assert.equal(field(wrapper, 'panel_labels.map').prop('value'), 'Satellite map');
+    assert.equal(field(wrapper, 'panel_labels.image').prop('value'), 'Air photo');
+  });
+
+  it('saves a typed name', function () {
+    const { workflow, wrapper } = mountWithConfig({});
+    change(wrapper, 'panel_labels.image', { type: 'text', value: 'Air photo' });
+    sinon.assert.calledWith(workflow.update, { [`${CONFIG}.panel_labels.image`]: 'Air photo' });
+  });
+
+  it('saves a cleared name as null, so the classifier shows its default', function () {
+    const { workflow, wrapper } = mountWithConfig({ panel_labels: { map: 'Satellite map' } });
+    change(wrapper, 'panel_labels.map', { type: 'text', value: '' });
+    sinon.assert.calledWith(workflow.update, { [`${CONFIG}.panel_labels.map`]: null });
+  });
+});
